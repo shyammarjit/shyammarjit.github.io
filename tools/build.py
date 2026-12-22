@@ -95,6 +95,7 @@ def head(title, desc, page_class):
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
   <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+  <script data-goatcounter="https://shyammarjit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="{page_class}">
 """
