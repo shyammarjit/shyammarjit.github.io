@@ -119,7 +119,13 @@ def topbar(nav, brand_href):
 
 
 def footer():
-    return """  <script src="assets/js/site.js" defer></script>
+    return f"""  <footer class="wrap">
+    <div class="site-footer">
+    <span>&copy; <span data-year>{date.today().year}</span> Shyam Marjit &middot; Last updated {UPDATED} &middot; <a href="https://shyammarjit.goatcounter.com/">Visitors</a></span>
+    <span>Design inspired by <a href="https://deepakpathak.com/">Deepak Pathak&rsquo;s site</a> &middot; <a href="#top">Back to top</a></span>
+    </div>
+  </footer>
+  <script src="assets/js/site.js" defer></script>
 </body>
 </html>
 """
