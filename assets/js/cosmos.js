@@ -188,14 +188,14 @@
     }
   }
 
-  function drawStars() {
+  function drawStars(k) {
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i], age = T - s.born;
       if (age <= 0) continue;
       var on = smooth(0, 700, age), tw = 0.75 + 0.25 * Math.sin(s.tw + T * s.tws);
       var col = WHITE;
       if (age < 1400) {                                         // ignition flare
-        var fk = age / 1400, fa = 0.2 * Math.sin(Math.PI * clamp01(fk * 1.6)) * (1 - fk);
+        var fk = age / 1400, fa = 0.2 * k * Math.sin(Math.PI * clamp01(fk * 1.6)) * (1 - fk);
         if (fa > 0.01) {
           var fr = s.r * (4 + 10 * fk);
           var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, fr);
@@ -204,19 +204,21 @@
           ctx.fillStyle = g; ctx.fillRect(s.x - fr, s.y - fr, fr * 2, fr * 2);
         }
       }
-      if (s.r > 1.2) dot(s.x, s.y, s.r * 2.6, col, 0.06 * on * tw);
-      dot(s.x, s.y, s.r, col, s.peak * on * tw);
+      if (s.r > 1.2) dot(s.x, s.y, s.r * 2.6, col, 0.06 * k * on * tw);
+      dot(s.x, s.y, s.r, col, s.peak * k * on * tw);
     }
   }
 
+  var LANDED_DIM = 0.4;                                         // background brightness behind the page
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    var bgK = 1 - (1 - LANDED_DIM) * smooth(REVEAL, SETTLED + 800, T);
     var free = mouse.on && T > SETTLED;
     var ox = free ? (mouse.x - CX) * -0.012 : 0, oy = free ? (mouse.y - CY) * -0.012 : 0;
-    ctx.globalAlpha = smooth(BANG + 500, BANG + 3000, T);
+    ctx.globalAlpha = smooth(BANG + 500, BANG + 3000, T) * bgK;
     if (ctx.globalAlpha > 0) ctx.drawImage(halo, ox, oy, W, H);
     ctx.globalAlpha = 1;
-    drawStars();
+    drawStars(bgK);
 
     // cosmic web filaments: appear as the matter settles
     var web = smooth(BANG + 900, SETTLED + 600, T);
@@ -229,7 +231,7 @@
         for (var j = i + 1; j < parts.length; j++) {
           var b = parts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
           if (d2 < L2) {
-            var la = 0.10 * web * (1 - d2 / L2) * Math.min(fa, smooth(b.spawn, b.spawn + 1500, T));
+            var la = 0.10 * bgK * web * (1 - d2 / L2) * Math.min(fa, smooth(b.spawn, b.spawn + 1500, T));
             if (la < 0.004) continue;
             ctx.strokeStyle = "rgba(" + WHITE + "," + la.toFixed(3) + ")";
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
@@ -238,7 +240,7 @@
         if (free && a.free) {
           var mx = a.x - mouse.x, my = a.y - mouse.y, m2 = mx * mx + my * my;
           if (m2 < 28900) {
-            ctx.strokeStyle = "rgba(" + WHITE + "," + (0.22 * fa * (1 - m2 / 28900)).toFixed(3) + ")";
+            ctx.strokeStyle = "rgba(" + WHITE + "," + (0.22 * Math.max(bgK, 0.6) * fa * (1 - m2 / 28900)).toFixed(3) + ")";
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
           }
         }
@@ -246,7 +248,7 @@
     }
     if (pa > 0) {
       for (var k = 0; k < parts.length; k++) {
-        var p = parts[k], al = (0.55 + 0.35 * Math.sin(p.tw)) * pa * smooth(p.spawn, p.spawn + 1500, T);
+        var p = parts[k], al = (0.55 + 0.35 * Math.sin(p.tw)) * pa * bgK * smooth(p.spawn, p.spawn + 1500, T);
         if (p.em) dot(p.x, p.y, p.r * 3.2, WHITE, al * 0.12);
         dot(p.x, p.y, p.r, p.em ? WHITE : GREY, al);
       }
