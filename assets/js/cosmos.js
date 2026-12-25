@@ -61,7 +61,7 @@
     for (var s = 0; s < ns; s++) {
       stars.push({ x: rand() * W, y: rand() * H, r: rand() < 0.1 ? 1.5 : 0.6 + rand() * 0.6,
                    born: SETTLED + 300 + Math.pow(rand(), 1.25) * 9500, tw: rand() * PI2,
-                   tws: 0.0015 + rand() * 0.002, peak: 0.45 + rand() * 0.55 });
+                   tws: 0.0015 + rand() * 0.002, peak: 0.22 + rand() * 0.3 });
     }
     // dark matter: flies out of the singularity and settles where it lives
     parts = [];
@@ -195,7 +195,7 @@
       var on = smooth(0, 700, age), tw = 0.75 + 0.25 * Math.sin(s.tw + T * s.tws);
       var col = WHITE;
       if (age < 1400) {                                         // ignition flare
-        var fk = age / 1400, fa = 0.45 * Math.sin(Math.PI * clamp01(fk * 1.6)) * (1 - fk);
+        var fk = age / 1400, fa = 0.2 * Math.sin(Math.PI * clamp01(fk * 1.6)) * (1 - fk);
         if (fa > 0.01) {
           var fr = s.r * (4 + 10 * fk);
           var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, fr);
@@ -204,7 +204,7 @@
           ctx.fillStyle = g; ctx.fillRect(s.x - fr, s.y - fr, fr * 2, fr * 2);
         }
       }
-      if (s.r > 1.2) dot(s.x, s.y, s.r * 2.6, col, 0.12 * on * tw);
+      if (s.r > 1.2) dot(s.x, s.y, s.r * 2.6, col, 0.06 * on * tw);
       dot(s.x, s.y, s.r, col, s.peak * on * tw);
     }
   }
