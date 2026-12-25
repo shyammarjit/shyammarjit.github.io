@@ -333,7 +333,7 @@
   }
 
   /* ------------------------------------------------------------ pointer */
-  // A crisp, glowing arrow that tracks the mouse exactly.
+  // A rounded black pointer with a white outline that tracks the mouse exactly.
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var FIX = "position:fixed;top:0;left:0;pointer-events:none;";
   var dotEl = document.createElement("div");
@@ -341,12 +341,9 @@
   dotEl.setAttribute("aria-hidden", "true");
   dotEl.style.cssText = FIX + "z-index:2001;";
   dotEl.innerHTML =
-    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs>' +
-    '<linearGradient id="cg-fill" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffffff"/>' +
-    '<stop offset="0.65" stop-color="#f1f1f1"/><stop offset="1" stop-color="#c9c9c9"/></linearGradient></defs>' +
-    '<path class="cg-arrow" d="M3 2.4 C3 1.9 3.5 1.7 3.9 2 L19.6 13.4 C20 13.7 19.8 14.3 19.3 14.3 L12.1 14.6 ' +
-    'L8.1 21.1 C7.8 21.6 7.2 21.5 7.1 20.9 Z"/>' +
-    '<path class="cg-shine" d="M5 5.2 L5 15.6"/></svg>';
+    '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
+    '<path class="cg-arrow" d="M4.38 4.96 Q4 3 5.67 4.1 L19.5 13.21 Q21 14.2 19.42 15.07 ' +
+    'Q12.48 15.28 9.18 20.73 Q7.6 21.6 7.26 19.83 Z"/></svg>';
   var rippleEl = document.createElement("div");
   rippleEl.className = "cursor-ripple";
   rippleEl.setAttribute("aria-hidden", "true");

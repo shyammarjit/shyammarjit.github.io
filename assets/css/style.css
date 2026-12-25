@@ -472,18 +472,17 @@ html.glow-cursor, html.glow-cursor * { cursor: none !important; }
 .cursor-glow, .cursor-ripple { opacity: 0; will-change: transform; }
 html.glow-cursor .cursor-glow.on { opacity: 1; }
 
-/* the arrow: its tip sits exactly on the pointer position */
-.cursor-glow { width: 22px; height: 22px; margin: -2px 0 0 -2.6px; transition: opacity .2s ease; }
+/* the pointer: rounded black triangle with a white outline; its tip sits on the pointer position */
+.cursor-glow { width: 24px; height: 24px; margin: -4px 0 0 -4.4px; transition: opacity .2s ease; }
 .cursor-glow svg {
-  display: block; overflow: visible; transform-origin: 2.8px 2.2px;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)) drop-shadow(0 0 5px rgba(255, 255, 255, .55));
+  display: block; overflow: visible; transform-origin: 4.4px 4px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 0 5px rgba(255, 255, 255, .35));
   transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .3s ease;
 }
-.cursor-glow .cg-arrow { fill: url(#cg-fill); stroke: rgba(10, 10, 10, .7); stroke-width: .9; stroke-linejoin: round; }
-.cursor-glow .cg-shine { stroke: rgba(255, 255, 255, .9); stroke-width: .9; stroke-linecap: round; opacity: .55; }
-.cursor-glow.link svg { transform: rotate(-14deg) scale(1.06); filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)) drop-shadow(0 0 8px rgba(255, 255, 255, .85)); }
-.cursor-glow.down svg { transform: scale(.84); }
-.cursor-glow.link.down svg { transform: rotate(-14deg) scale(.92); }
+.cursor-glow .cg-arrow { fill: #0b0b0b; stroke: #fff; stroke-width: 1.9; stroke-linejoin: round; }
+.cursor-glow.link svg { transform: rotate(-12deg) scale(1.06); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 0 8px rgba(255, 255, 255, .6)); }
+.cursor-glow.down svg { transform: scale(.86); }
+.cursor-glow.link.down svg { transform: rotate(-12deg) scale(.94); }
 
 /* click ripple */
 .cursor-ripple { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7); }
