@@ -11,7 +11,7 @@ PROFILE = {
     "name": "Shyam Marjit",
     "roles": [
         'M.Tech (Research) Student, <a href="https://iisc.ac.in/">Indian Institute of Science</a>',
-        'Department of <a href="https://cds.iisc.ac.in/">Computational and Data Sciences</a>',
+        'Visual Computing Lab, advised by <a href="https://anirbanchakraborty.github.io/">Dr. Anirban Chakraborty</a>',
     ],
     "bio": [
         "I work on computer vision and vision&ndash;language models. I am interested in how multimodal models "
@@ -242,10 +242,11 @@ JOURNEY = [
     {
         "when": "Aug 2025 &ndash; now",
         "where": "Indian Institute of Science (IISc), Bangalore",
-        "role": "M.Tech (Research) in Computational and Data Sciences (CDS)",
+        "role": "M.Tech (Research) in Computational and Data Science &middot; Visual Computing Lab",
         "cv_extra": "CPI 9.3/10",
         "points": [
-            'Master&rsquo;s thesis research; also worked as a Project Associate-I.',
+            'Master&rsquo;s thesis and Project Associate-I in the Visual Computing Lab, advised by '
+            '<a href="https://anirbanchakraborty.github.io/">Dr. Anirban Chakraborty</a>.',
             "Evaluating text-to-image generations with a VLM-as-a-judge approach.",
             "Building a state-of-the-art composed image retrieval model.",
         ],
