@@ -2,8 +2,8 @@
    Home page, once per browser session: a singularity swells and bangs; its matter
    decelerates into the background field while the page fades in. Then the universe
    forms: stars ignite one by one.
-   Afterwards the field is interactive: the cursor (a glowing white dot) is a gravity
-   well, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
+   Afterwards the field is interactive: the pointer is a glowing white arrow with a soft
+   light behind it, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
 (function () {
   "use strict";
   var doc = document.documentElement, body = document.body;
@@ -127,14 +127,6 @@
         var e = outQuart((expK - p.delay) / (1 - p.delay));
         p.x = CX + (p.tx - CX) * e; p.y = CY + (p.ty - CY) * e;
         continue;
-      }
-      if (mouse.on) {                                           // cursor = gravity well
-        var dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.sqrt(dx * dx + dy * dy) + 0.01;
-        if (d < 240) {
-          var g = 0.045 * (1 - d / 240) * f;
-          p.vx += dx / d * g + (-dy / d) * g * 0.55;
-          p.vy += dy / d * g + (dx / d) * g * 0.55;
-        }
       }
       for (var k = 0; k < waves.length; k++) {                  // click shockwaves
         var w = waves[k], ex = p.x - w.x, ey = p.y - w.y, ed = Math.sqrt(ex * ex + ey * ey) + 0.01;
@@ -344,6 +336,9 @@
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var dotEl = document.createElement("div");
   dotEl.className = "cursor-glow";
+  dotEl.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+    '<path class="cg-arrow" d="M3.2 2.2 L3.2 19.6 L7.9 15.4 L11.3 22.4 L13.9 21.2 L10.6 14.3 L17.2 14 Z"/>' +
+    '<path class="cg-edge" d="M4.6 5.6 L4.6 15.8"/></svg>';
   dotEl.setAttribute("aria-hidden", "true");
   dotEl.style.cssText = "position:fixed;top:0;left:0;pointer-events:none;z-index:2000;";
   body.appendChild(dotEl);
