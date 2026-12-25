@@ -466,3 +466,21 @@ html.bb-run .hero-photo-wrap { transition-delay: .35s; }
 html.bb-run .topbar { transition-delay: .8s; }
 html.bb-run main > section:not(.hero), html.bb-run footer { transition-delay: .9s; }
 @media print { .cosmos { display: none !important; } }
+
+/* ---------- Glowing pointer (dark theme, mouse only) ---------- */
+html.glow-cursor, html.glow-cursor * { cursor: none !important; }
+.cursor-glow {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: #fff; opacity: 0; will-change: transform;
+  box-shadow: 0 0 10px 3px rgba(255, 255, 255, .55), 0 0 30px 12px rgba(255, 255, 255, .14);
+  transition: opacity .25s ease, width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease),
+              background-color .25s ease, box-shadow .25s ease;
+}
+html.glow-cursor .cursor-glow.on { opacity: 1; }
+.cursor-glow.link {
+  width: 26px; height: 26px; margin: -13px 0 0 -13px; background: rgba(255, 255, 255, .12);
+  box-shadow: 0 0 16px 4px rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .55);
+}
+.cursor-glow.down { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
+.cursor-glow.link.down { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+@media print { .cursor-glow { display: none !important; } }

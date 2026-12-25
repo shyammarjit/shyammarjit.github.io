@@ -2,8 +2,8 @@
    Home page, once per browser session: a singularity swells and bangs; its matter
    decelerates into the background field while the page fades in. Then the universe
    forms: stars ignite one by one.
-   Afterwards the field is interactive: the cursor is a gravity well, a click sends a
-   shockwave. Decorative only; shown in the dark theme (the intro always plays on black). */
+   Afterwards the field is interactive: the cursor (a glowing white dot) is a gravity
+   well, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
 (function () {
   "use strict";
   var doc = document.documentElement, body = document.body;
@@ -38,7 +38,7 @@
   var halo = document.createElement("canvas"), hctx = halo.getContext("2d");
 
   var W = 0, H = 0, CX = 0, CY = 0, R = 1, DPR = 1;
-  var parts = [], sparks = [], stars = [], waves = [];
+  var parts = [], sparks = [], stars = [], waves = [], nodes = [];
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, on: false };
   var T = FORMED, speed = 1, intro = false, revealed = true;
 
@@ -73,6 +73,14 @@
                    r: rand() * 1.4 + 0.4, em: rand() < 0.3, tw: rand() * PI2,
                    free: T >= SETTLED, delay: rand() * 0.12, spawn: -1e9 });
     }
+    // roaming points that link up nearby matter, like an invisible cursor
+    nodes = [];
+    var nn = W > 900 ? 4 : 2;
+    for (var n = 0; n < nn; n++) {
+      var nd = {};
+      spawnNode(nd, T >= SETTLED ? T - rand() * 5000 : SETTLED + n * 1700);
+      nodes.push(nd);
+    }
     // short-lived sparks of the bang itself
     sparks = [];
     if (intro) {
@@ -96,6 +104,17 @@
   }
 
   /* ------------------------------------------------------------ physics */
+  function spawnNode(nd, t0) {
+    var ang = rand() * PI2, sp = 0.18 + rand() * 0.3;
+    nd.x = W * (0.05 + rand() * 0.9); nd.y = H * (0.05 + rand() * 0.9);
+    nd.vx = Math.cos(ang) * sp; nd.vy = Math.sin(ang) * sp;
+    nd.turn = (rand() - 0.5) * 0.004; nd.born = t0; nd.life = 6500 + rand() * 6500;
+  }
+  function nodeAlpha(nd) {
+    return smooth(nd.born, nd.born + 1600, T) * (1 - smooth(nd.born + nd.life - 1800, nd.born + nd.life, T)) *
+           smooth(SETTLED, SETTLED + 1500, T);
+  }
+
   function step(dt) {
     var f = dt / 16.67;
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, 0.18 * f);
@@ -129,6 +148,12 @@
       p.tw += 0.03 * f;
     }
     for (var j = waves.length - 1; j >= 0; j--) { waves[j].r += 7 * f; if (waves[j].r > waves[j].max) waves.splice(j, 1); }
+    for (var n = 0; n < nodes.length; n++) {
+      var nd = nodes[n], c = Math.cos(nd.turn * f), sn = Math.sin(nd.turn * f);
+      var vx = nd.vx * c - nd.vy * sn; nd.vy = nd.vx * sn + nd.vy * c; nd.vx = vx;   // gentle curving drift
+      nd.x += nd.vx * f; nd.y += nd.vy * f;
+      if (T > nd.born + nd.life) spawnNode(nd, T);
+    }
   }
 
   /* ------------------------------------------------------------ drawing */
@@ -221,6 +246,7 @@
     drawStars(bgK);
 
     // cosmic web filaments: appear as the matter settles
+    for (var nn = 0; nn < nodes.length; nn++) nodes[nn].a = nodeAlpha(nodes[nn]);
     var web = smooth(BANG + 900, SETTLED + 600, T);
     var pa = smooth(BANG + 60, BANG + 700, T);
     if (web > 0) {
@@ -237,11 +263,15 @@
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
         }
-        if (free && a.free) {
-          var mx = a.x - mouse.x, my = a.y - mouse.y, m2 = mx * mx + my * my;
-          if (m2 < 28900) {
-            ctx.strokeStyle = "rgba(" + WHITE + "," + (0.22 * Math.max(bgK, 0.6) * fa * (1 - m2 / 28900)).toFixed(3) + ")";
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        if (a.free) {                                         // roaming points link nearby matter
+          for (var n = 0; n < nodes.length; n++) {
+            var nd = nodes[n], na = nd.a;
+            if (na <= 0) continue;
+            var mx = a.x - nd.x, my = a.y - nd.y, m2 = mx * mx + my * my;
+            if (m2 < 28900) {
+              ctx.strokeStyle = "rgba(" + WHITE + "," + (0.22 * Math.max(bgK, 0.6) * na * fa * (1 - m2 / 28900)).toFixed(3) + ")";
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(nd.x, nd.y); ctx.stroke();
+            }
           }
         }
       }
@@ -252,6 +282,13 @@
         if (p.em) dot(p.x, p.y, p.r * 3.2, WHITE, al * 0.12);
         dot(p.x, p.y, p.r, p.em ? WHITE : GREY, al);
       }
+    }
+    for (var g = 0; g < nodes.length; g++) {
+      var N = nodes[g];
+      if (N.a <= 0.01) continue;
+      var ng = ctx.createRadialGradient(N.x, N.y, 0, N.x, N.y, 90);
+      ng.addColorStop(0, "rgba(" + WHITE + "," + (0.035 * N.a).toFixed(3) + ")"); ng.addColorStop(1, "rgba(" + WHITE + ",0)");
+      ctx.fillStyle = ng; ctx.fillRect(N.x - 90, N.y - 90, 180, 180);
     }
     if (free) {
       var gw = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 140);
@@ -270,7 +307,11 @@
   var shownDark = null;
   function syncTheme(force) {
     var d = isDark();
-    if (d !== shownDark || force) { doc.classList.toggle("cosmos-on", d); shownDark = d; }
+    if (d !== shownDark || force) {
+      doc.classList.toggle("cosmos-on", d);
+      doc.classList.toggle("glow-cursor", d && finePointer);
+      shownDark = d;
+    }
     return d || doc.classList.contains("bb-intro");
   }
 
@@ -300,13 +341,31 @@
     requestAnimationFrame(loop);
   }
 
+  var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  var dotEl = document.createElement("div");
+  dotEl.className = "cursor-glow";
+  dotEl.setAttribute("aria-hidden", "true");
+  dotEl.style.cssText = "position:fixed;top:0;left:0;pointer-events:none;z-index:2000;";
+  body.appendChild(dotEl);
+  var INTERACTIVE = "a, button, input, select, textarea, label, summary, [role=button], [tabindex]:not([tabindex='-1'])";
+  document.addEventListener("pointerover", function (e) {
+    dotEl.classList.toggle("link", !!(e.target.closest && e.target.closest(INTERACTIVE)));
+  }, { passive: true });
+  document.addEventListener("pointerdown", function () { dotEl.classList.add("down"); }, { passive: true });
+  document.addEventListener("pointerup", function () { dotEl.classList.remove("down"); }, { passive: true });
+
   window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "mouse" || e.pointerType === "pen") {
+      dotEl.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)";
+      dotEl.classList.add("on");
+    }
     mouse.tx = e.clientX; mouse.ty = e.clientY;
     if (!mouse.on) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
     mouse.on = true;
   }, { passive: true });
-  document.addEventListener("pointerleave", function () { mouse.on = false; });
-  window.addEventListener("blur", function () { mouse.on = false; });
+  document.addEventListener("pointerleave", function () { mouse.on = false; dotEl.classList.remove("on"); });
+  document.documentElement.addEventListener("mouseleave", function () { dotEl.classList.remove("on"); });
+  window.addEventListener("blur", function () { mouse.on = false; dotEl.classList.remove("on"); });
   window.addEventListener("pointerdown", function (e) {
     if (!reduce && T > SETTLED) waves.push({ x: e.clientX, y: e.clientY, r: 0, max: Math.max(W, H) * 0.45 });
   }, { passive: true });
