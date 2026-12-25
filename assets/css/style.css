@@ -432,3 +432,19 @@ a:hover { text-decoration-color: currentColor; }
 }
 .cv-pubs .me { color: var(--ink); font-weight: 600; }
 @media print { .cv-pubs { padding-left: 30px; } }
+
+/* ---------- Cosmos: dark-matter background + Big Bang intro ---------- */
+.cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease); }
+html.cosmos-on { background: var(--bg); }
+html.cosmos-on body { background: transparent; }
+html.cosmos-on .cosmos { opacity: 1; }
+html.cosmos-on .topbar { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+html.bb-pending, html.bb-pending body { background: #000; overflow: hidden; }
+html.bb-pending body > :not(.bigbang) { visibility: hidden; }
+.bigbang { position: fixed; inset: 0; z-index: 1000; background: #000; transition: opacity .9s var(--ease); cursor: pointer; }
+.bigbang canvas { display: block; }
+.bigbang.out { opacity: 0; pointer-events: none; }
+html.bb-reveal body > :not(.bigbang):not(.cosmos) { animation: bb-emerge 1.2s var(--ease) both; }
+@keyframes bb-emerge { from { opacity: 0; transform: scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media print { .cosmos, .bigbang { display: none !important; } }

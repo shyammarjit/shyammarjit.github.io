@@ -76,6 +76,12 @@ def first_link(p):
 
 # ---------------------------------------------------------------- shared chrome
 def head(title, desc, page_class):
+    bb = ""
+    if page_class == "page-home":
+        # Big Bang intro: hide the page until cosmos.js plays it (once per session); safety timeout.
+        bb = ('\n  <script>try{if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)'
+              '&&!sessionStorage.getItem("bb")){var d=document.documentElement;d.classList.add("bb-pending");'
+              'setTimeout(function(){d.classList.remove("bb-pending")},6000)}}catch(e){}</script>')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,7 +100,8 @@ def head(title, desc, page_class):
   <link rel="preload" href="assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+  <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>{bb}
+  <script src="assets/js/cosmos.js" defer></script>
   <script data-goatcounter="https://shyammarjit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="{page_class}">
