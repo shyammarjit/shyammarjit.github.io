@@ -1,8 +1,7 @@
 /* Cosmos: one continuous scene drawn behind the page.
    Home page, once per browser session: a singularity swells and bangs; its matter
    decelerates into the background field while the page fades in. Then the universe
-   forms: stars ignite (white and red) and black holes are born, with gas spiralling
-   into an accretion disk around a growing event horizon and nearby matter swallowed.
+   forms: stars ignite one by one.
    Afterwards the field is interactive: the cursor is a gravity well, a click sends a
    shockwave. Decorative only; shown in the dark theme (the intro always plays on black). */
 (function () {
@@ -16,7 +15,7 @@
     return !!(darkMQ && darkMQ.matches);
   }
   var rand = Math.random, PI2 = Math.PI * 2;
-  var WHITE = "255,255,255", GREY = "175,175,175", DIM = "110,110,110", RED = "255,74,60";
+  var WHITE = "255,255,255", GREY = "175,175,175", DIM = "110,110,110";
 
   // easing
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -25,7 +24,6 @@
   function outCubic(k) { k = clamp01(k); return 1 - Math.pow(1 - k, 3); }
   function outExpo(k) { k = clamp01(k); return k === 1 ? 1 : 1 - Math.pow(2, -10 * k); }
   function inCubic(k) { k = clamp01(k); return k * k * k; }
-  function gauss() { return (rand() + rand() + rand() - 1.5) / 1.5; }
 
   // timeline of the universe clock (ms)
   var BANG = 1100, EXPAND = 2300, REVEAL = 1750, SETTLED = BANG + EXPAND, FORMED = 22000;
@@ -40,7 +38,7 @@
   var halo = document.createElement("canvas"), hctx = halo.getContext("2d");
 
   var W = 0, H = 0, CX = 0, CY = 0, R = 1, DPR = 1;
-  var parts = [], sparks = [], stars = [], holes = [], waves = [];
+  var parts = [], sparks = [], stars = [], waves = [];
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, on: false };
   var T = FORMED, speed = 1, intro = false, revealed = true;
 
@@ -56,31 +54,12 @@
     });
   }
 
-  function makeHole(x, y, rh, born, nDots) {
-    var bh = { x: x, y: y, rh: rh, born: born, tilt: 0.24 + rand() * 0.08, ori: (rand() - 0.5) * 0.5,
-               dir: rand() < 0.5 ? -1 : 1, dots: [] };
-    for (var i = 0; i < nDots; i++) {
-      var rr = rh * (1.55 + Math.pow(rand(), 1.7) * 4.6);
-      bh.dots.push({ rr: rr, a: rand() * PI2, s: rand() * 1.0 + 0.35, red: rand() < 0.08,
-                     al: rand() * 0.45 + 0.3, w: 0.0016 * Math.pow(rh * 1.55 / rr, 1.5),
-                     arm: (i % 2) * Math.PI + gauss() * 0.4 });
-    }
-    return bh;
-  }
-
   function buildUniverse() {
-    var m = Math.min(W, H);
-    // black holes: born a few seconds after the bang, out of collapsing spirals of gas
-    holes = [makeHole(W * 0.8, H * 0.83, m * 0.045, SETTLED + 700, 420)];
-    if (W > 700) holes.push(makeHole(W * 0.055, H * 0.3, m * 0.026, SETTLED + 3200, 240));
-    // stars: ignite one by one; some cluster around the black holes, the rest spread out
+    // stars: ignite one by one across the sky
     stars = [];
     var ns = Math.round(Math.min(520, Math.max(160, W * H / 2300)));
     for (var s = 0; s < ns; s++) {
-      var x, y, near = rand() < 0.3 ? holes[(rand() * holes.length) | 0] : null;
-      if (near) { x = near.x + gauss() * near.rh * 14; y = near.y + gauss() * near.rh * 9; }
-      else { x = rand() * W; y = rand() * H; }
-      stars.push({ x: x, y: y, r: rand() < 0.1 ? 1.5 : 0.6 + rand() * 0.6, red: rand() < 0.24,
+      stars.push({ x: rand() * W, y: rand() * H, r: rand() < 0.1 ? 1.5 : 0.6 + rand() * 0.6,
                    born: SETTLED + 300 + Math.pow(rand(), 1.25) * 9500, tw: rand() * PI2,
                    tws: 0.0015 + rand() * 0.002, peak: 0.45 + rand() * 0.55 });
     }
@@ -117,14 +96,6 @@
   }
 
   /* ------------------------------------------------------------ physics */
-  function respawn(p) {
-    var e = (rand() * 4) | 0;                                   // matter falls in from the edges
-    p.x = e === 0 ? -10 : e === 1 ? W + 10 : rand() * W;
-    p.y = e === 2 ? -10 : e === 3 ? H + 10 : rand() * H;
-    if (e < 2) p.y = rand() * H;
-    p.vx = p.vy = 0; p.spawn = T;
-  }
-
   function step(dt) {
     var f = dt / 16.67;
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, 0.18 * f);
@@ -144,17 +115,6 @@
           var g = 0.045 * (1 - d / 240) * f;
           p.vx += dx / d * g + (-dy / d) * g * 0.55;
           p.vy += dy / d * g + (dx / d) * g * 0.55;
-        }
-      }
-      for (var h = 0; h < holes.length; h++) {                  // black holes pull and swallow
-        var B = holes[h], grow = smooth(B.born + 1200, B.born + 4500, T);
-        if (grow <= 0) continue;
-        var hx = B.x - p.x, hy = B.y - p.y, hd = Math.sqrt(hx * hx + hy * hy) + 0.01, reach = B.rh * 12;
-        if (hd < B.rh * 1.05 * grow) { respawn(p); break; }
-        if (hd < reach) {
-          var hg = 0.03 * grow * Math.pow(1 - hd / reach, 2) * f;
-          p.vx += hx / hd * hg - B.dir * (hy / hd) * hg * 0.9;
-          p.vy += hy / hd * hg + B.dir * (hx / hd) * hg * 0.9;
         }
       }
       for (var k = 0; k < waves.length; k++) {                  // click shockwaves
@@ -228,93 +188,12 @@
     }
   }
 
-  // one black hole: glow, far half of the disk, lensed halo, horizon, photon ring, near half
-  function drawHole(B) {
-    var form = smooth(B.born, B.born + 5200, T);
-    if (form <= 0) return;
-    var grow = outCubic(smooth(B.born + 1200, B.born + 4500, T));
-    var ring = smooth(B.born + 2600, B.born + 5400, T);
-    var rh = B.rh * grow, RH = B.rh;
-    var spread = 1 + 2.4 * (1 - form), twist = (1 - form) * 3.2;
-
-    var glow = ctx.createRadialGradient(B.x, B.y, 0, B.x, B.y, RH * 8);
-    glow.addColorStop(0, "rgba(" + WHITE + "," + (0.12 * form).toFixed(3) + ")");
-    glow.addColorStop(1, "rgba(" + WHITE + ",0)");
-    ctx.fillStyle = glow; ctx.fillRect(B.x - RH * 8, B.y - RH * 8, RH * 16, RH * 16);
-
-    // the disk as a glowing band; the approaching side (Doppler) is brighter
-    ctx.save(); ctx.translate(B.x, B.y); ctx.rotate(B.ori);
-    var lg = ctx.createLinearGradient(-RH * 5, 0, RH * 5, 0);
-    var hi = "rgba(" + WHITE + ",1)", lo = "rgba(" + WHITE + ",0.32)";
-    lg.addColorStop(0, B.dir > 0 ? hi : lo); lg.addColorStop(0.5, "rgba(" + WHITE + ",0.7)"); lg.addColorStop(1, B.dir > 0 ? lo : hi);
-    ctx.strokeStyle = lg;
-    ctx.lineCap = "butt";
-    function band(a0, a1, k) {
-      for (var i = 0; i < 22; i++) {
-        var r = RH * (1.6 + i * 0.145) * spread;
-        ctx.globalAlpha = k * 0.34 * form * Math.pow(1.6 * RH / (r / spread), 1.3);
-        ctx.lineWidth = RH * 0.2;
-        ctx.beginPath(); ctx.ellipse(0, 0, r, r * B.tilt, 0, a0, a1); ctx.stroke();
-      }
-    }
-    band(Math.PI, PI2, 0.8);                              // far half, behind the horizon
-    if (rh > 0.5) {
-      // far side of the disk bent up and over the horizon by gravity (lensed halo)
-      for (var j = 0; j < 6; j++) {
-        var lr = rh * (1.32 + j * 0.13);
-        ctx.globalAlpha = 0.5 * ring * (1 - j / 6);
-        ctx.lineWidth = RH * 0.16;
-        ctx.beginPath(); ctx.ellipse(0, 0, lr, lr * 0.92, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
-        ctx.globalAlpha = 0.18 * ring * (1 - j / 6);
-        ctx.beginPath(); ctx.ellipse(0, 0, lr * 0.9, lr * 0.7, 0, 0.06 * Math.PI, 0.94 * Math.PI); ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
-
-    function particles(front) {
-      var co = Math.cos(B.ori), so = Math.sin(B.ori);
-      for (var i = 0; i < B.dots.length; i++) {
-        var d = B.dots[i];
-        var ang = d.a + B.dir * d.w * T + d.arm * (1 - form) + twist * (d.rr / RH) * 0.25;
-        var sn = Math.sin(ang);
-        if ((sn > 0) !== front) continue;
-        var r = d.rr * spread, lx = Math.cos(ang) * r, ly = sn * r * B.tilt;
-        var x = B.x + lx * co - ly * so, y = B.y + lx * so + ly * co;
-        var inner = Math.pow(RH * 1.55 / d.rr, 0.8);
-        var a = d.al * (0.4 + 0.6 * form) * (0.35 + 0.65 * inner) * (1 + 0.55 * Math.cos(ang) * B.dir);
-        if (a < 0.01) continue;
-        ctx.fillStyle = "rgba(" + (d.red ? RED : WHITE) + "," + Math.min(1, a).toFixed(3) + ")";
-        ctx.fillRect(x, y, d.s, d.s);
-      }
-    }
-    particles(false);
-    if (rh > 0.5) {
-      ctx.fillStyle = "#000";                              // event horizon
-      ctx.beginPath(); ctx.arc(B.x, B.y, rh, 0, PI2); ctx.fill();
-      var pg = ctx.createRadialGradient(B.x, B.y, rh * 0.96, B.x, B.y, rh * 1.5);
-      pg.addColorStop(0, "rgba(" + WHITE + "," + (0.6 * ring).toFixed(3) + ")");
-      pg.addColorStop(0.3, "rgba(" + WHITE + "," + (0.16 * ring).toFixed(3) + ")");
-      pg.addColorStop(1, "rgba(" + WHITE + ",0)");
-      ctx.fillStyle = pg;
-      ctx.beginPath(); ctx.arc(B.x, B.y, rh * 1.5, 0, PI2); ctx.arc(B.x, B.y, rh, 0, PI2, true); ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(" + WHITE + "," + (0.85 * ring).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(B.x, B.y, rh * 1.03, 0, PI2); ctx.stroke();
-    }
-    // near half of the disk crosses in front of the horizon
-    ctx.save(); ctx.translate(B.x, B.y); ctx.rotate(B.ori); ctx.strokeStyle = lg;
-    band(0, Math.PI, 1);
-    ctx.globalAlpha = 1; ctx.restore();
-    particles(true);
-  }
-
   function drawStars() {
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i], age = T - s.born;
       if (age <= 0) continue;
       var on = smooth(0, 700, age), tw = 0.75 + 0.25 * Math.sin(s.tw + T * s.tws);
-      var col = s.red ? RED : WHITE;
+      var col = WHITE;
       if (age < 1400) {                                         // ignition flare
         var fk = age / 1400, fa = 0.45 * Math.sin(Math.PI * clamp01(fk * 1.6)) * (1 - fk);
         if (fa > 0.01) {
@@ -325,7 +204,7 @@
           ctx.fillStyle = g; ctx.fillRect(s.x - fr, s.y - fr, fr * 2, fr * 2);
         }
       }
-      if (s.red || s.r > 1.2) dot(s.x, s.y, s.r * 2.6, col, 0.12 * on * tw);
+      if (s.r > 1.2) dot(s.x, s.y, s.r * 2.6, col, 0.12 * on * tw);
       dot(s.x, s.y, s.r, col, s.peak * on * tw);
     }
   }
@@ -372,7 +251,6 @@
         dot(p.x, p.y, p.r, p.em ? WHITE : GREY, al);
       }
     }
-    for (var h = 0; h < holes.length; h++) drawHole(holes[h]);
     if (free) {
       var gw = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 140);
       gw.addColorStop(0, "rgba(" + WHITE + ",0.07)"); gw.addColorStop(1, "rgba(" + WHITE + ",0)");
