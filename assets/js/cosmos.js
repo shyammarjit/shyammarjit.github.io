@@ -11,13 +11,15 @@
     return !!(darkMQ && darkMQ.matches);
   }
   var rand = Math.random;
-  // palette: emerald energy, steel dust, void
-  var EM = "90,255,160", EM_DEEP = "28,120,70", STEEL = "205,214,210";
+  // palette: black and white only (bright matter, grey dust, void)
+  var EM = "255,255,255", EM_DEEP = "110,110,110", STEEL = "170,170,170";
 
   /* =============================================================== background */
   var cv = document.createElement("canvas");
   cv.className = "cosmos";
   cv.setAttribute("aria-hidden", "true");
+  // inline so the canvas always sits behind the page, even if an old stylesheet is cached
+  cv.style.cssText = "position:fixed;top:0;left:0;z-index:-1;pointer-events:none;";
   document.body.insertBefore(cv, document.body.firstChild);
   var ctx = cv.getContext("2d");
   var bg = document.createElement("canvas"), bctx = bg.getContext("2d");
@@ -30,7 +32,7 @@
     bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     bctx.clearRect(0, 0, W, H);
     // faint nebulae (dark-matter halos)
-    var halos = [[0.18, 0.22, 0.55, EM_DEEP, 0.16], [0.85, 0.7, 0.6, EM_DEEP, 0.12], [0.6, 0.15, 0.35, "70,90,85", 0.10]];
+    var halos = [[0.18, 0.22, 0.55, EM_DEEP, 0.10], [0.85, 0.7, 0.6, EM_DEEP, 0.08], [0.6, 0.15, 0.35, "80,80,80", 0.07]];
     halos.forEach(function (h) {
       var g = bctx.createRadialGradient(h[0] * W, h[1] * H, 0, h[0] * W, h[1] * H, h[2] * Math.max(W, H));
       g.addColorStop(0, "rgba(" + h[3] + "," + h[4] + ")");
@@ -115,14 +117,14 @@
       for (var j = i + 1; j < parts.length; j++) {
         var b = parts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
         if (d2 < L2) {
-          ctx.strokeStyle = "rgba(" + EM + "," + (0.13 * (1 - d2 / L2)).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(" + EM + "," + (0.10 * (1 - d2 / L2)).toFixed(3) + ")";
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
       if (mouse.on) {
         var mx = a.x - mouse.x, my = a.y - mouse.y, m2 = mx * mx + my * my;
         if (m2 < 170 * 170) {
-          ctx.strokeStyle = "rgba(" + EM + "," + (0.28 * (1 - m2 / 28900)).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(" + EM + "," + (0.22 * (1 - m2 / 28900)).toFixed(3) + ")";
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
       }
@@ -131,7 +133,7 @@
     for (var k = 0; k < parts.length; k++) {
       var p = parts[k], al = 0.55 + 0.35 * Math.sin(p.tw);
       if (p.em) {
-        ctx.fillStyle = "rgba(" + EM + "," + (al * 0.18).toFixed(3) + ")";
+        ctx.fillStyle = "rgba(" + EM + "," + (al * 0.12).toFixed(3) + ")";
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 6.283); ctx.fill();
       }
       ctx.fillStyle = "rgba(" + (p.em ? EM : STEEL) + "," + al.toFixed(3) + ")";
@@ -140,7 +142,7 @@
     // the well itself: a faint event-horizon glow under the cursor
     if (mouse.on) {
       var g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 140);
-      g.addColorStop(0, "rgba(" + EM + ",0.10)"); g.addColorStop(1, "rgba(" + EM + ",0)");
+      g.addColorStop(0, "rgba(" + EM + ",0.07)"); g.addColorStop(1, "rgba(" + EM + ",0)");
       ctx.fillStyle = g; ctx.fillRect(mouse.x - 140, mouse.y - 140, 280, 280);
     }
     for (var q = 0; q < waves.length; q++) {
@@ -187,6 +189,7 @@
   function bigBang() {
     var o = document.createElement("div");
     o.className = "bigbang"; o.setAttribute("aria-hidden", "true");
+    o.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:#000;";
     var c = document.createElement("canvas"); o.appendChild(c);
     document.body.insertBefore(o, document.body.firstChild);
     var x = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 1.5);

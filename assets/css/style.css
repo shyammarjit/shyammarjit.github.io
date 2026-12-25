@@ -435,10 +435,10 @@ a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Cosmos: dark-matter background + Big Bang intro ---------- */
 .cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease); }
-html.cosmos-on { background: var(--bg); }
+html.cosmos-on { background: #050505; }
 html.cosmos-on body { background: transparent; }
 html.cosmos-on .cosmos { opacity: 1; }
-html.cosmos-on .topbar { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+html.cosmos-on .topbar { background: rgba(5, 5, 5, .72); }
 
 html.bb-pending, html.bb-pending body { background: #000; overflow: hidden; }
 html.bb-pending body > :not(.bigbang) { visibility: hidden; }

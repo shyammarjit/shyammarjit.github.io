@@ -124,7 +124,7 @@ def lock_html(note):
 
 def shell(title, body, payload, prefix):
     head = B.head(html.escape(title), "Private research notes.", "page-research")
-    head = head.replace('href="assets/', f'href="{prefix}assets/').replace(
+    head = head.replace('href="assets/', f'href="{prefix}assets/').replace('src="assets/', f'src="{prefix}assets/').replace(
         '<meta name="author"', '<meta name="robots" content="noindex,nofollow">\n  <meta name="author"')
     head = head.replace("</head>", CSS + "</head>")
     nav = [("Home", f"{prefix}index.html", ""), ("Publications", f"{prefix}index.html#papers", "opt"),

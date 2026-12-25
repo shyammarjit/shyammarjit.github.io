@@ -20,6 +20,13 @@ with open(os.path.join(HERE, "abstracts.json"), encoding="utf-8") as f:
 
 UPDATED = date.today().strftime("%b %Y")
 
+
+def asset_v(rel):
+    """Short content hash so browsers fetch the new file after every change."""
+    import hashlib
+    with open(os.path.join(ROOT, rel), "rb") as fh:
+        return hashlib.sha1(fh.read()).hexdigest()[:8]
+
 # ---------------------------------------------------------------- helpers
 ICON = {
     "chev": '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -99,9 +106,9 @@ def head(title, desc, page_class):
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v={asset_v("assets/css/style.css")}">
   <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>{bb}
-  <script src="assets/js/cosmos.js" defer></script>
+  <script src="assets/js/cosmos.js?v={asset_v("assets/js/cosmos.js")}" defer></script>
   <script data-goatcounter="https://shyammarjit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="{page_class}">
@@ -132,7 +139,7 @@ def footer():
     <span>Design inspired by <a href="https://deepakpathak.com/">Deepak Pathak&rsquo;s site</a> &middot; <a href="#top">Back to top</a></span>
     </div>
   </footer>
-  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/site.js?v={asset_v("assets/js/site.js")}" defer></script>
 </body>
 </html>
 """
