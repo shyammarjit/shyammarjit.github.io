@@ -440,11 +440,29 @@ html.cosmos-on body { background: transparent; }
 html.cosmos-on .cosmos { opacity: 1; }
 html.cosmos-on .topbar { background: rgba(5, 5, 5, .72); }
 
-html.bb-pending, html.bb-pending body { background: #000; overflow: hidden; }
-html.bb-pending body > :not(.bigbang) { visibility: hidden; }
-.bigbang { position: fixed; inset: 0; z-index: 1000; background: #000; transition: opacity .9s var(--ease); cursor: pointer; }
-.bigbang canvas { display: block; }
-.bigbang.out { opacity: 0; pointer-events: none; }
-html.bb-reveal body > :not(.bigbang):not(.cosmos) { animation: bb-emerge 1.2s var(--ease) both; }
-@keyframes bb-emerge { from { opacity: 0; transform: scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-@media print { .cosmos, .bigbang { display: none !important; } }
+html { transition: background-color 1.4s var(--ease); }
+html.bb-pending { background: #000; }
+html.bb-pending body { overflow: hidden; }
+html.bb-pending body, html.bb-intro body { background: transparent; }
+html.bb-intro .cosmos { opacity: 1; }
+
+/* Intro: the page waits in the dark, then fades in piece by piece while the universe expands */
+html.bb-pending .topbar,
+html.bb-pending .hero-text > *,
+html.bb-pending .hero-photo-wrap,
+html.bb-pending main > section:not(.hero),
+html.bb-pending footer { opacity: 0; transform: translateY(14px); }
+html.bb-run .topbar,
+html.bb-run .hero-text > *,
+html.bb-run .hero-photo-wrap,
+html.bb-run main > section:not(.hero),
+html.bb-run footer { transition: opacity 1.4s cubic-bezier(.22, .61, .36, 1), transform 1.6s cubic-bezier(.22, .61, .36, 1); }
+html.bb-run .hero-text > :nth-child(1) { transition-delay: .05s; }
+html.bb-run .hero-text > :nth-child(2) { transition-delay: .25s; }
+html.bb-run .hero-text > :nth-child(3) { transition-delay: .42s; }
+html.bb-run .hero-text > :nth-child(4) { transition-delay: .58s; }
+html.bb-run .hero-text > :nth-child(5) { transition-delay: .7s; }
+html.bb-run .hero-photo-wrap { transition-delay: .35s; }
+html.bb-run .topbar { transition-delay: .8s; }
+html.bb-run main > section:not(.hero), html.bb-run footer { transition-delay: .9s; }
+@media print { .cosmos { display: none !important; } }
