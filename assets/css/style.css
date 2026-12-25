@@ -469,8 +469,8 @@ html.bb-run main > section:not(.hero), html.bb-run footer { transition-delay: .9
 
 /* ---------- Glowing arrow pointer (dark theme, mouse only) ---------- */
 html.glow-cursor, html.glow-cursor * { cursor: none !important; }
-.cursor-glow, .cursor-halo, .cursor-ripple { opacity: 0; will-change: transform; }
-html.glow-cursor .cursor-glow.on, html.glow-cursor .cursor-halo.on { opacity: 1; }
+.cursor-glow, .cursor-ripple { opacity: 0; will-change: transform; }
+html.glow-cursor .cursor-glow.on { opacity: 1; }
 
 /* the arrow: its tip sits exactly on the pointer position */
 .cursor-glow { width: 22px; height: 22px; margin: -2px 0 0 -2.6px; transition: opacity .2s ease; }
@@ -485,23 +485,6 @@ html.glow-cursor .cursor-glow.on, html.glow-cursor .cursor-halo.on { opacity: 1;
 .cursor-glow.down svg { transform: scale(.84); }
 .cursor-glow.link.down svg { transform: rotate(-14deg) scale(.92); }
 
-/* the trailing ring of light, centred on the tip */
-.cursor-halo {
-  width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, .28);
-  background: radial-gradient(circle, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, 0) 72%);
-  box-shadow: 0 0 22px 2px rgba(255, 255, 255, .10);
-  transition: opacity .25s ease, width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease),
-              border-color .3s ease, background-color .3s ease;
-}
-.cursor-halo.link {
-  width: 50px; height: 50px; margin: -25px 0 0 -25px;
-  border-color: rgba(255, 255, 255, .55);
-  background: radial-gradient(circle, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .05) 60%, rgba(255, 255, 255, 0) 72%);
-}
-.cursor-halo.down { width: 24px; height: 24px; margin: -12px 0 0 -12px; border-color: rgba(255, 255, 255, .6); }
-.cursor-halo.link.down { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
-
 /* click ripple */
 .cursor-ripple { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7); }
 html.glow-cursor .cursor-ripple.go { animation: cg-ripple .6s cubic-bezier(.2, .7, .2, 1) forwards; }
@@ -509,4 +492,4 @@ html.glow-cursor .cursor-ripple.go { animation: cg-ripple .6s cubic-bezier(.2, .
   0% { opacity: .9; box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); }
   100% { opacity: 0; box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); }
 }
-@media print { .cursor-glow, .cursor-halo, .cursor-ripple { display: none !important; } }
+@media print { .cursor-glow, .cursor-ripple { display: none !important; } }

@@ -2,8 +2,7 @@
    Home page, once per browser session: a singularity swells and bangs; its matter
    decelerates into the background field while the page fades in. Then the universe
    forms: stars ignite one by one.
-   Afterwards the field is interactive: the pointer is a glowing white arrow trailed by a
-   soft ring of light, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
+   Afterwards the field is interactive: the pointer is a glowing white arrow, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
 (function () {
   "use strict";
   var doc = document.documentElement, body = document.body;
@@ -334,7 +333,7 @@
   }
 
   /* ------------------------------------------------------------ pointer */
-  // A crisp arrow that tracks the mouse exactly, plus a soft ring of light that glides after it.
+  // A crisp, glowing arrow that tracks the mouse exactly.
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var FIX = "position:fixed;top:0;left:0;pointer-events:none;";
   var dotEl = document.createElement("div");
@@ -348,18 +347,13 @@
     '<path class="cg-arrow" d="M3 2.4 C3 1.9 3.5 1.7 3.9 2 L19.6 13.4 C20 13.7 19.8 14.3 19.3 14.3 L12.1 14.6 ' +
     'L8.1 21.1 C7.8 21.6 7.2 21.5 7.1 20.9 Z"/>' +
     '<path class="cg-shine" d="M5 5.2 L5 15.6"/></svg>';
-  var haloEl = document.createElement("div");
-  haloEl.className = "cursor-halo";
-  haloEl.setAttribute("aria-hidden", "true");
-  haloEl.style.cssText = FIX + "z-index:2000;";
   var rippleEl = document.createElement("div");
   rippleEl.className = "cursor-ripple";
   rippleEl.setAttribute("aria-hidden", "true");
   rippleEl.style.cssText = FIX + "z-index:1999;";
-  body.appendChild(rippleEl); body.appendChild(haloEl); body.appendChild(dotEl);
+  body.appendChild(rippleEl); body.appendChild(dotEl);
 
-  var ptr = { x: -100, y: -100, hx: -100, hy: -100, seen: false };
-  function setCls(c, on) { dotEl.classList.toggle(c, on); haloEl.classList.toggle(c, on); }
+  function setCls(c, on) { dotEl.classList.toggle(c, on); }
   var INTERACTIVE = "a, button, input, select, textarea, label, summary, [role=button], [tabindex]:not([tabindex='-1'])";
   document.addEventListener("pointerover", function (e) {
     setCls("link", !!(e.target.closest && e.target.closest(INTERACTIVE)));
@@ -374,20 +368,9 @@
   document.addEventListener("pointerup", function () { setCls("down", false); }, { passive: true });
 
   function hidePointer() { setCls("on", false); }
-  function pointerFrame() {                                  // the ring eases after the arrow
-    if (ptr.seen) {
-      ptr.hx += (ptr.x - ptr.hx) * 0.2; ptr.hy += (ptr.y - ptr.hy) * 0.2;
-      haloEl.style.transform = "translate(" + ptr.hx.toFixed(1) + "px," + ptr.hy.toFixed(1) + "px)";
-    }
-    requestAnimationFrame(pointerFrame);
-  }
-  if (finePointer && !reduce) requestAnimationFrame(pointerFrame);
 
   window.addEventListener("pointermove", function (e) {
     if (e.pointerType === "mouse" || e.pointerType === "pen") {
-      ptr.x = e.clientX; ptr.y = e.clientY;
-      if (!ptr.seen || reduce) { ptr.hx = ptr.x; ptr.hy = ptr.y; ptr.seen = true; }
-      if (reduce) haloEl.style.transform = "translate(" + ptr.x + "px," + ptr.y + "px)";
       dotEl.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)";
       setCls("on", true);
     }
