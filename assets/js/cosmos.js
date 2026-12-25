@@ -2,8 +2,8 @@
    Home page, once per browser session: a singularity swells and bangs; its matter
    decelerates into the background field while the page fades in. Then the universe
    forms: stars ignite one by one.
-   Afterwards the field is interactive: the pointer is a glowing white arrow with a soft
-   light behind it, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
+   Afterwards the field is interactive: the pointer is a glowing white arrow trailed by a
+   soft ring of light, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
 (function () {
   "use strict";
   var doc = document.documentElement, body = document.body;
@@ -333,34 +333,71 @@
     requestAnimationFrame(loop);
   }
 
+  /* ------------------------------------------------------------ pointer */
+  // A crisp arrow that tracks the mouse exactly, plus a soft ring of light that glides after it.
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  var FIX = "position:fixed;top:0;left:0;pointer-events:none;";
   var dotEl = document.createElement("div");
   dotEl.className = "cursor-glow";
-  dotEl.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
-    '<path class="cg-arrow" d="M3.2 2.2 L3.2 19.6 L7.9 15.4 L11.3 22.4 L13.9 21.2 L10.6 14.3 L17.2 14 Z"/>' +
-    '<path class="cg-edge" d="M4.6 5.6 L4.6 15.8"/></svg>';
   dotEl.setAttribute("aria-hidden", "true");
-  dotEl.style.cssText = "position:fixed;top:0;left:0;pointer-events:none;z-index:2000;";
-  body.appendChild(dotEl);
+  dotEl.style.cssText = FIX + "z-index:2001;";
+  dotEl.innerHTML =
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs>' +
+    '<linearGradient id="cg-fill" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffffff"/>' +
+    '<stop offset="0.65" stop-color="#f1f1f1"/><stop offset="1" stop-color="#c9c9c9"/></linearGradient></defs>' +
+    '<path class="cg-arrow" d="M3 2.4 C3 1.9 3.5 1.7 3.9 2 L19.6 13.4 C20 13.7 19.8 14.3 19.3 14.3 L12.1 14.6 ' +
+    'L8.1 21.1 C7.8 21.6 7.2 21.5 7.1 20.9 Z"/>' +
+    '<path class="cg-shine" d="M5 5.2 L5 15.6"/></svg>';
+  var haloEl = document.createElement("div");
+  haloEl.className = "cursor-halo";
+  haloEl.setAttribute("aria-hidden", "true");
+  haloEl.style.cssText = FIX + "z-index:2000;";
+  var rippleEl = document.createElement("div");
+  rippleEl.className = "cursor-ripple";
+  rippleEl.setAttribute("aria-hidden", "true");
+  rippleEl.style.cssText = FIX + "z-index:1999;";
+  body.appendChild(rippleEl); body.appendChild(haloEl); body.appendChild(dotEl);
+
+  var ptr = { x: -100, y: -100, hx: -100, hy: -100, seen: false };
+  function setCls(c, on) { dotEl.classList.toggle(c, on); haloEl.classList.toggle(c, on); }
   var INTERACTIVE = "a, button, input, select, textarea, label, summary, [role=button], [tabindex]:not([tabindex='-1'])";
   document.addEventListener("pointerover", function (e) {
-    dotEl.classList.toggle("link", !!(e.target.closest && e.target.closest(INTERACTIVE)));
+    setCls("link", !!(e.target.closest && e.target.closest(INTERACTIVE)));
   }, { passive: true });
-  document.addEventListener("pointerdown", function () { dotEl.classList.add("down"); }, { passive: true });
-  document.addEventListener("pointerup", function () { dotEl.classList.remove("down"); }, { passive: true });
+  document.addEventListener("pointerdown", function (e) {
+    setCls("down", true);
+    if (e.pointerType === "mouse" || e.pointerType === "pen") {
+      rippleEl.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)";
+      rippleEl.classList.remove("go"); void rippleEl.offsetWidth; rippleEl.classList.add("go");
+    }
+  }, { passive: true });
+  document.addEventListener("pointerup", function () { setCls("down", false); }, { passive: true });
+
+  function hidePointer() { setCls("on", false); }
+  function pointerFrame() {                                  // the ring eases after the arrow
+    if (ptr.seen) {
+      ptr.hx += (ptr.x - ptr.hx) * 0.2; ptr.hy += (ptr.y - ptr.hy) * 0.2;
+      haloEl.style.transform = "translate(" + ptr.hx.toFixed(1) + "px," + ptr.hy.toFixed(1) + "px)";
+    }
+    requestAnimationFrame(pointerFrame);
+  }
+  if (finePointer && !reduce) requestAnimationFrame(pointerFrame);
 
   window.addEventListener("pointermove", function (e) {
     if (e.pointerType === "mouse" || e.pointerType === "pen") {
+      ptr.x = e.clientX; ptr.y = e.clientY;
+      if (!ptr.seen || reduce) { ptr.hx = ptr.x; ptr.hy = ptr.y; ptr.seen = true; }
+      if (reduce) haloEl.style.transform = "translate(" + ptr.x + "px," + ptr.y + "px)";
       dotEl.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)";
-      dotEl.classList.add("on");
+      setCls("on", true);
     }
     mouse.tx = e.clientX; mouse.ty = e.clientY;
     if (!mouse.on) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
     mouse.on = true;
   }, { passive: true });
-  document.addEventListener("pointerleave", function () { mouse.on = false; dotEl.classList.remove("on"); });
-  document.documentElement.addEventListener("mouseleave", function () { dotEl.classList.remove("on"); });
-  window.addEventListener("blur", function () { mouse.on = false; dotEl.classList.remove("on"); });
+  document.addEventListener("pointerleave", function () { mouse.on = false; hidePointer(); });
+  document.documentElement.addEventListener("mouseleave", hidePointer);
+  window.addEventListener("blur", function () { mouse.on = false; hidePointer(); });
   window.addEventListener("pointerdown", function (e) {
     if (!reduce && T > SETTLED) waves.push({ x: e.clientX, y: e.clientY, r: 0, max: Math.max(W, H) * 0.45 });
   }, { passive: true });

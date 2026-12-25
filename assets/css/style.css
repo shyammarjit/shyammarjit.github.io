@@ -469,19 +469,44 @@ html.bb-run main > section:not(.hero), html.bb-run footer { transition-delay: .9
 
 /* ---------- Glowing arrow pointer (dark theme, mouse only) ---------- */
 html.glow-cursor, html.glow-cursor * { cursor: none !important; }
-.cursor-glow { width: 26px; height: 26px; margin: -2px 0 0 -3px; opacity: 0; will-change: transform; transition: opacity .2s ease; }
+.cursor-glow, .cursor-halo, .cursor-ripple { opacity: 0; will-change: transform; }
+html.glow-cursor .cursor-glow.on, html.glow-cursor .cursor-halo.on { opacity: 1; }
+
+/* the arrow: its tip sits exactly on the pointer position */
+.cursor-glow { width: 22px; height: 22px; margin: -2px 0 0 -2.6px; transition: opacity .2s ease; }
 .cursor-glow svg {
-  display: block; overflow: visible; transform-origin: 3px 2px;
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .75)) drop-shadow(0 0 12px rgba(255, 255, 255, .35));
-  transition: transform .25s var(--ease), filter .25s ease;
+  display: block; overflow: visible; transform-origin: 2.8px 2.2px;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)) drop-shadow(0 0 5px rgba(255, 255, 255, .55));
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .3s ease;
 }
-.cursor-glow .cg-arrow { fill: #fff; stroke: rgba(0, 0, 0, .55); stroke-width: 1; stroke-linejoin: round; }
-.cursor-glow .cg-edge { stroke: rgba(0, 0, 0, .18); stroke-width: 1.2; stroke-linecap: round; fill: none; }
-html.glow-cursor .cursor-glow.on { opacity: 1; }
-.cursor-glow.link svg {
-  transform: rotate(-12deg) scale(1.08);
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, .95)) drop-shadow(0 0 18px rgba(255, 255, 255, .5));
+.cursor-glow .cg-arrow { fill: url(#cg-fill); stroke: rgba(10, 10, 10, .7); stroke-width: .9; stroke-linejoin: round; }
+.cursor-glow .cg-shine { stroke: rgba(255, 255, 255, .9); stroke-width: .9; stroke-linecap: round; opacity: .55; }
+.cursor-glow.link svg { transform: rotate(-14deg) scale(1.06); filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)) drop-shadow(0 0 8px rgba(255, 255, 255, .85)); }
+.cursor-glow.down svg { transform: scale(.84); }
+.cursor-glow.link.down svg { transform: rotate(-14deg) scale(.92); }
+
+/* the trailing ring of light, centred on the tip */
+.cursor-halo {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: radial-gradient(circle, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, 0) 72%);
+  box-shadow: 0 0 22px 2px rgba(255, 255, 255, .10);
+  transition: opacity .25s ease, width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease),
+              border-color .3s ease, background-color .3s ease;
 }
-.cursor-glow.down svg { transform: scale(.86); }
-.cursor-glow.link.down svg { transform: rotate(-12deg) scale(.94); }
-@media print { .cursor-glow { display: none !important; } }
+.cursor-halo.link {
+  width: 50px; height: 50px; margin: -25px 0 0 -25px;
+  border-color: rgba(255, 255, 255, .55);
+  background: radial-gradient(circle, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .05) 60%, rgba(255, 255, 255, 0) 72%);
+}
+.cursor-halo.down { width: 24px; height: 24px; margin: -12px 0 0 -12px; border-color: rgba(255, 255, 255, .6); }
+.cursor-halo.link.down { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+
+/* click ripple */
+.cursor-ripple { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7); }
+html.glow-cursor .cursor-ripple.go { animation: cg-ripple .6s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes cg-ripple {
+  0% { opacity: .9; box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); }
+  100% { opacity: 0; box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); }
+}
+@media print { .cursor-glow, .cursor-halo, .cursor-ripple { display: none !important; } }
