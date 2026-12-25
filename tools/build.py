@@ -329,7 +329,7 @@ def contact():
 
 
 def build_index():
-    nav = [("News", "#news", "opt"), ("Publications", "#papers", ""), ("Journey", "#journey", "opt"), ("CV", "cv.html", "")]
+    nav = [("News", "#news", "opt"), ("Publications", "#papers", ""), ("Research", "research/", ""), ("Journey", "#journey", "opt"), ("CV", "cv.html", "")]
     desc = ("Shyam Marjit is an M.Tech (Research) student at IISc Bangalore working on computer vision and "
             "vision-language models.")
     out = [head("Shyam Marjit", desc, "page-home"), topbar(nav, "#top"),
@@ -361,7 +361,7 @@ def cv_pubs():
 
 def build_cv():
     P = C.PROFILE
-    nav = [("Home", "index.html", ""), ("Publications", "index.html#papers", "opt")]
+    nav = [("Home", "index.html", ""), ("Publications", "index.html#papers", "opt"), ("Research", "research/", "opt")]
     desc = "Curriculum vitae of Shyam Marjit, M.Tech (Research) student at IISc Bangalore."
     links = " &middot; ".join(f'<a href="{u}">{l}</a>' for l, u in P["links"] if l != "CV")
     skills = "\n".join(f"          <dt>{k}</dt><dd>{v}</dd>" for k, v in C.SKILLS)
