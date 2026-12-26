@@ -162,8 +162,8 @@ CSS = """
 """
 
 
-def lock_html(note):
-    return f"""        <div class="lock" id="lock" hidden>
+def lock_html(note, label=""):
+    return f"""        <div class="lock" id="lock" hidden>{label}
           <p class="contact-lead">{note}</p>
           <form id="lock-form" autocomplete="off">
             <input id="pw" type="password" placeholder="Password" aria-label="Password" required autofocus>
@@ -200,12 +200,18 @@ th{background:#141414}
 """
 
 
-def page_body(note):
+def project_label(p):
+    """Project name and tag shown on its password screen, so the right password is easy to recall."""
+    return (f'\n          <div class="project-head"><span class="topic"><span class="org">{esc(p["org"])}</span></span>'
+            f'<h3>{esc(p["title"])}</h3></div>')
+
+
+def page_body(note, label=""):
     return f"""  <main id="main" class="wrap">
     <section class="section">
       <div class="section-label"><h2>Research</h2></div>
       <div class="section-body">
-{lock_html(note)}
+{lock_html(note, label)}
         <div id="secret" hidden></div>
       </div>
     </section>
@@ -281,7 +287,7 @@ def main():
         d = os.path.join(OUT, p["id"]); os.makedirs(d)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(shell("Research &middot; Shyam Marjit",
-                          page_body("This project is private. Enter its password to see the notes."),
+                          page_body("This project is private. Enter its password to see the notes.", project_label(p)),
                           dict(common, kind="list", **encrypt(key, head + "\n" + note_cards(p["notes"]))), "../../", plain=True))
         for n in p["notes"]:
             page = open(os.path.join(a.src, n["src"]), encoding="utf-8").read()
@@ -289,7 +295,7 @@ def main():
             d = os.path.join(OUT, n["slug"]); os.makedirs(d)
             with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
                 f.write(shell("Research &middot; Shyam Marjit",
-                              page_body("This research note is private. Enter the project password to read it."),
+                              page_body("This research note is private. Enter the project password to read it.", project_label(p)),
                               dict(common, kind="page", **encrypt(key, page)), "../../", plain=True))
     n_notes = sum(len(p["notes"]) for p in projects)
     print(f"Wrote research/index.html, {len(projects)} project page(s) and {n_notes} note page(s).")
