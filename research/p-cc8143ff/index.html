@@ -16,9 +16,9 @@
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/css/style.css?v=f98852f8">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=6a7a0b23">
   <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <script src="../../assets/js/cosmos.js?v=7d6688bb" defer></script>
+  <script src="../../assets/js/cosmos.js?v=68e38f57" defer></script>
   <script data-goatcounter="https://shyammarjit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
   <style>
@@ -40,8 +40,9 @@
     .project-head p{margin:0;color:var(--ink-2)}
     .empty-note{padding:20px 22px;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--muted)}
   </style>
+  <script>document.documentElement.setAttribute("data-theme","dark");document.documentElement.classList.add("cosmos-plain")</script>
 </head>
-<body class="page-research">
+<body class="page-research cosmos-plain">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
@@ -72,7 +73,7 @@
       </div>
     </section>
   </main>
-  <script type="application/json" id="payload">{"salt": "XxI/j8zBFO1d2bs/THxK1A==", "iter": 600000, "kind": "list", "iv": "giuUWmG3f5rBwpvE", "ct": "WGgQ5admmPt3NPY8WpbU45t0pFWu5Sam9tXtDPRKN6jW0EUAFhPc2PgwrlE9V7rlR2sqYjJy6ZQYtSo2erxJzUZe52CNdl+jynFjW/ckNjy4VH15QnVxWeqG9BdcRcCGgvt1YDh51UudLcPvLfwgMsB6GgYo0i2d300RQKKBYV//KQzx/EwJ781L2FK98mEo/6EiqPN5PXrskK5aNaU4BKOFrlbEuD/qpaEKa2kGZmwkt4KSEm/0ZTWDTaq4cUkRcOOE"}</script>
+  <script type="application/json" id="payload">{"salt": "7zpQ5xsSs3HH+N8ILLYipg==", "iter": 600000, "kind": "list", "iv": "fTA75cKeAf3CD1uO", "ct": "xvuniVZG8b8hKBZTMUKfh2Vqn16kzIqvB49rEyPgGY2xv539xvKtcgQEM5lcpHLrtnlYQI7YDmRhu5x1F5VDJukpwCACigFgJp/LxyW+pnBeM7e0Kv7hmCKLPh3rb95F2SPtlrNaKQbnPrdNR2DWP2YfvjwfCHLmTZWboYTQ2c0faSq/fbNkU+MInQodxPk1kV2wTQYf/LSVBiU9KnEANkL/AcFzbUjz4Cnn+bI6s4nH0lPCGE8EewcJhKed9V0JFFkq"}</script>
   <script>
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);
@@ -109,9 +110,16 @@
   }
   function show(text){
     if (P.kind === "page") {
-      var g = "<script>(" + guard.toString() + ")(" + JSON.stringify(KEY) + "," + JSON.stringify(BEAT) + ");<\/script>";
-      text = /<\/body>/i.test(text) ? text.replace(/<\/body>/i, g + "</body>") : text + g;
-      document.open(); document.write(text); document.close();
+      // swap in the note only once this page has finished loading, so nothing of it is left behind
+      var swap = function(){
+        var g = "<script>(" + guard.toString() + ")(" + JSON.stringify(KEY) + "," + JSON.stringify(BEAT) + ");<\/script>";
+        var cs = document.querySelector('script[src*="cosmos.js"]');
+        if (cs) g += '<script src="' + cs.src + '" data-mode="plain"><\/script>';
+        if (window.__cosmosStop) window.__cosmosStop();
+        text = /<\/body>/i.test(text) ? text.replace(/<\/body>/i, g + "</body>") : text + g;
+        document.open(); document.write(text); document.close();
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", swap); else swap();
     } else {
       var box = document.getElementById("secret"); box.innerHTML = text; box.hidden = false;
       document.getElementById("lock").hidden = true; guard(KEY, BEAT);

@@ -93,9 +93,16 @@ JS = r"""
   }
   function show(text){
     if (P.kind === "page") {
-      var g = "<script>(" + guard.toString() + ")(" + JSON.stringify(KEY) + "," + JSON.stringify(BEAT) + ");<\/script>";
-      text = /<\/body>/i.test(text) ? text.replace(/<\/body>/i, g + "</body>") : text + g;
-      document.open(); document.write(text); document.close();
+      // swap in the note only once this page has finished loading, so nothing of it is left behind
+      var swap = function(){
+        var g = "<script>(" + guard.toString() + ")(" + JSON.stringify(KEY) + "," + JSON.stringify(BEAT) + ");<\/script>";
+        var cs = document.querySelector('script[src*="cosmos.js"]');
+        if (cs) g += '<script src="' + cs.src + '" data-mode="plain"><\/script>';
+        if (window.__cosmosStop) window.__cosmosStop();
+        text = /<\/body>/i.test(text) ? text.replace(/<\/body>/i, g + "</body>") : text + g;
+        document.open(); document.write(text); document.close();
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", swap); else swap();
     } else {
       var box = document.getElementById("secret"); box.innerHTML = text; box.hidden = false;
       document.getElementById("lock").hidden = true; guard(KEY, BEAT);
@@ -167,17 +174,30 @@ def lock_html(note):
         <noscript><p>This page needs JavaScript to unlock.</p></noscript>"""
 
 
-def shell(title, body, payload, prefix):
-    head = B.head(html.escape(title), "Private research notes.", "page-research")
+def shell(title, body, payload, prefix, plain=False):
+    head = B.head(html.escape(title), "Private research notes.", "page-research" + (" cosmos-plain" if plain else ""))
     head = head.replace('href="assets/', f'href="{prefix}assets/').replace('src="assets/', f'src="{prefix}assets/').replace(
         '<meta name="author"', '<meta name="robots" content="noindex,nofollow">\n  <meta name="author"')
     head = head.replace("</head>", CSS + "</head>")
+    if plain:
+        head = head.replace("</head>", '  <script>document.documentElement.setAttribute("data-theme","dark");'
+                                        'document.documentElement.classList.add("cosmos-plain")</script>\n</head>')
     nav = [("Home", f"{prefix}index.html", ""), ("Publications", f"{prefix}index.html#papers", "opt"),
            ("Research", f"{prefix}research/", ""), ("CV", f"{prefix}cv.html", "")]
     foot = B.footer().replace('src="assets/', f'src="{prefix}assets/')
     return (head + B.topbar(nav, f"{prefix}index.html") + body
             + f'  <script type="application/json" id="payload">{json.dumps(payload)}</script>\n'
             + f"  <script>{JS}</script>\n" + foot)
+
+
+NOTE_DARK = """<style id="note-dark">
+:root{--ink:#e8e6e0;--mut:#9b978d;--acc:#a9c1ff;--line:#262624;--bg:#000;--tag:#161b26;color-scheme:dark}
+.tw{background:#0a0a0a}
+th{background:#141414}
+.venue{color:#f0b27a}
+.astar{color:#000;background:#f0b27a}
+</style>
+"""
 
 
 def page_body(note):
@@ -262,14 +282,15 @@ def main():
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(shell("Research &middot; Shyam Marjit",
                           page_body("This project is private. Enter its password to see the notes."),
-                          dict(common, kind="list", **encrypt(key, head + "\n" + note_cards(p["notes"]))), "../../"))
+                          dict(common, kind="list", **encrypt(key, head + "\n" + note_cards(p["notes"]))), "../../", plain=True))
         for n in p["notes"]:
             page = open(os.path.join(a.src, n["src"]), encoding="utf-8").read()
+            page = page.replace("</head>", NOTE_DARK + "</head>", 1) if "</head>" in page else NOTE_DARK + page
             d = os.path.join(OUT, n["slug"]); os.makedirs(d)
             with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
                 f.write(shell("Research &middot; Shyam Marjit",
                               page_body("This research note is private. Enter the project password to read it."),
-                              dict(common, kind="page", **encrypt(key, page)), "../../"))
+                              dict(common, kind="page", **encrypt(key, page)), "../../", plain=True))
     n_notes = sum(len(p["notes"]) for p in projects)
     print(f"Wrote research/index.html, {len(projects)} project page(s) and {n_notes} note page(s).")
 

@@ -2,13 +2,25 @@
    Home page, once per browser session: a singularity swells and bangs; its matter
    decelerates into the background field while the page fades in. Then the universe
    forms: stars ignite one by one.
-   Afterwards the field is interactive: the pointer is a glowing white arrow, a click sends a shockwave, and a few roaming points link up nearby matter. Decorative only; shown in the dark theme (the intro always plays on black). */
+   Afterwards a few roaming points link up nearby matter, and the pointer is a rounded arrow
+   with a soft white glow. Decorative only; shown in the dark theme (the intro always plays on black).
+   Plain mode (body.cosmos-plain, or this script tag with data-mode="plain"): a black page with
+   only the pointer and its glow, used for the private research project and note pages. */
 (function () {
   "use strict";
+  if (window.__cosmosActive) return;                            // only one copy runs per page
+  window.__cosmosActive = true;
   var doc = document.documentElement, body = document.body;
+  var me = document.currentScript;
+  var plain = !!(me && me.getAttribute("data-mode") === "plain") || body.classList.contains("cosmos-plain") ||
+              doc.classList.contains("cosmos-plain");
+  if (plain) doc.classList.add("cosmos-plain");
+  var stopped = false;
+  window.__cosmosStop = function () { stopped = true; window.__cosmosActive = false; };   // a page that replaces itself stops this copy
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function isDark() {
+    if (plain) return true;                                       // plain pages are always black
     var t = doc.getAttribute("data-theme");
     if (t) return t === "dark";
     return !!(darkMQ && darkMQ.matches);
@@ -37,7 +49,7 @@
   var halo = document.createElement("canvas"), hctx = halo.getContext("2d");
 
   var W = 0, H = 0, CX = 0, CY = 0, R = 1, DPR = 1;
-  var parts = [], sparks = [], stars = [], waves = [], nodes = [];
+  var parts = [], sparks = [], stars = [], nodes = [];
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, on: false };
   var T = FORMED, speed = 1, intro = false, revealed = true;
 
@@ -98,6 +110,7 @@
     cv.width = W * DPR; cv.height = H * DPR;
     cv.style.width = W + "px"; cv.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (plain) return;
     paintHalos();
     buildUniverse();
   }
@@ -127,10 +140,6 @@
         p.x = CX + (p.tx - CX) * e; p.y = CY + (p.ty - CY) * e;
         continue;
       }
-      for (var k = 0; k < waves.length; k++) {                  // click shockwaves
-        var w = waves[k], ex = p.x - w.x, ey = p.y - w.y, ed = Math.sqrt(ex * ex + ey * ey) + 0.01;
-        if (Math.abs(ed - w.r) < 26) { var push = 1.6 * (1 - w.r / w.max); p.vx += ex / ed * push; p.vy += ey / ed * push; }
-      }
       var damp = Math.pow(0.975, f);
       p.vx *= damp; p.vy *= damp;
       p.x += (p.vx + p.bx) * f; p.y += (p.vy + p.by) * f;
@@ -138,7 +147,6 @@
       if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
       p.tw += 0.03 * f;
     }
-    for (var j = waves.length - 1; j >= 0; j--) { waves[j].r += 7 * f; if (waves[j].r > waves[j].max) waves.splice(j, 1); }
     for (var n = 0; n < nodes.length; n++) {
       var nd = nodes[n], c = Math.cos(nd.turn * f), sn = Math.sin(nd.turn * f);
       var vx = nd.vx * c - nd.vy * sn; nd.vy = nd.vx * sn + nd.vy * c; nd.vx = vx;   // gentle curving drift
@@ -226,8 +234,15 @@
   }
 
   var LANDED_DIM = 0.4;                                         // background brightness behind the page
+  function drawPointerGlow() {
+    if (!mouse.on) return;
+    var gw = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 140);
+    gw.addColorStop(0, "rgba(" + WHITE + ",0.07)"); gw.addColorStop(1, "rgba(" + WHITE + ",0)");
+    ctx.fillStyle = gw; ctx.fillRect(mouse.x - 140, mouse.y - 140, 280, 280);
+  }
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    if (plain) { drawPointerGlow(); return; }
     var bgK = 1 - (1 - LANDED_DIM) * smooth(REVEAL, SETTLED + 800, T);
     var free = mouse.on && T > SETTLED;
     var ox = free ? (mouse.x - CX) * -0.012 : 0, oy = free ? (mouse.y - CY) * -0.012 : 0;
@@ -281,16 +296,7 @@
       ng.addColorStop(0, "rgba(" + WHITE + "," + (0.035 * N.a).toFixed(3) + ")"); ng.addColorStop(1, "rgba(" + WHITE + ",0)");
       ctx.fillStyle = ng; ctx.fillRect(N.x - 90, N.y - 90, 180, 180);
     }
-    if (free) {
-      var gw = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 140);
-      gw.addColorStop(0, "rgba(" + WHITE + ",0.07)"); gw.addColorStop(1, "rgba(" + WHITE + ",0)");
-      ctx.fillStyle = gw; ctx.fillRect(mouse.x - 140, mouse.y - 140, 280, 280);
-    }
-    for (var q = 0; q < waves.length; q++) {
-      var w = waves[q];
-      ctx.strokeStyle = "rgba(" + WHITE + "," + (0.35 * (1 - w.r / w.max)).toFixed(3) + ")";
-      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, PI2); ctx.stroke();
-    }
+    if (free) drawPointerGlow();
     if (intro && T < BANG + 3200) drawIntro();
   }
 
@@ -322,6 +328,7 @@
   /* ------------------------------------------------------------ loop & input */
   var last = 0;
   function loop(now) {
+    if (stopped) return;
     var dt = last ? Math.min(50, now - last) : 16.67; last = now;
     if (!document.hidden) {
       T += dt * speed;
@@ -336,6 +343,20 @@
   // A rounded black pointer with a white outline that tracks the mouse exactly.
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var FIX = "position:fixed;top:0;left:0;pointer-events:none;";
+  var POINTER_CSS =
+    "html.glow-cursor,html.glow-cursor *{cursor:none!important}" +
+    "html.cosmos-plain{background:#000!important}html.cosmos-plain body{background:transparent!important}" +
+    "html.cosmos-plain .theme-toggle{display:none!important}" +
+    ".cursor-glow{width:24px;height:24px;margin:-4px 0 0 -4.4px;opacity:0;will-change:transform;transition:opacity .2s ease}" +
+    "html.glow-cursor .cursor-glow.on{opacity:1}" +
+    ".cursor-glow svg{display:block;overflow:visible;transform-origin:4.4px 4px;" +
+      "filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 5px rgba(255,255,255,.35));" +
+      "transition:transform .3s cubic-bezier(.34,1.56,.64,1),filter .3s ease}" +
+    ".cursor-glow .cg-arrow{fill:#0b0b0b;stroke:#fff;stroke-width:1.9;stroke-linejoin:round}" +
+    ".cursor-glow.link svg{transform:rotate(-12deg) scale(1.06);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(255,255,255,.6))}" +
+    ".cursor-glow.down svg{transform:scale(.86)}.cursor-glow.link.down svg{transform:rotate(-12deg) scale(.94)}" +
+    "@media print{.cursor-glow,.cosmos{display:none!important}}";
+
   var dotEl = document.createElement("div");
   dotEl.className = "cursor-glow";
   dotEl.setAttribute("aria-hidden", "true");
@@ -344,24 +365,20 @@
     '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
     '<path class="cg-arrow" d="M4.38 4.96 Q4 3 5.67 4.1 L19.5 13.21 Q21 14.2 19.42 15.07 ' +
     'Q12.48 15.28 9.18 20.73 Q7.6 21.6 7.26 19.83 Z"/></svg>';
-  var rippleEl = document.createElement("div");
-  rippleEl.className = "cursor-ripple";
-  rippleEl.setAttribute("aria-hidden", "true");
-  rippleEl.style.cssText = FIX + "z-index:1999;";
-  body.appendChild(rippleEl); body.appendChild(dotEl);
+  body.appendChild(dotEl);
+  if (!document.getElementById("cosmos-pointer-css")) {           // works on pages without the site stylesheet
+    var st = document.createElement("style");
+    st.id = "cosmos-pointer-css";
+    st.textContent = POINTER_CSS;
+    (document.head || doc).appendChild(st);
+  }
 
   function setCls(c, on) { dotEl.classList.toggle(c, on); }
   var INTERACTIVE = "a, button, input, select, textarea, label, summary, [role=button], [tabindex]:not([tabindex='-1'])";
   document.addEventListener("pointerover", function (e) {
     setCls("link", !!(e.target.closest && e.target.closest(INTERACTIVE)));
   }, { passive: true });
-  document.addEventListener("pointerdown", function (e) {
-    setCls("down", true);
-    if (e.pointerType === "mouse" || e.pointerType === "pen") {
-      rippleEl.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)";
-      rippleEl.classList.remove("go"); void rippleEl.offsetWidth; rippleEl.classList.add("go");
-    }
-  }, { passive: true });
+  document.addEventListener("pointerdown", function () { setCls("down", true); }, { passive: true });
   document.addEventListener("pointerup", function () { setCls("down", false); }, { passive: true });
 
   function hidePointer() { setCls("on", false); }
@@ -378,9 +395,6 @@
   document.addEventListener("pointerleave", function () { mouse.on = false; hidePointer(); });
   document.documentElement.addEventListener("mouseleave", hidePointer);
   window.addEventListener("blur", function () { mouse.on = false; hidePointer(); });
-  window.addEventListener("pointerdown", function (e) {
-    if (!reduce && T > SETTLED) waves.push({ x: e.clientX, y: e.clientY, r: 0, max: Math.max(W, H) * 0.45 });
-  }, { passive: true });
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
@@ -395,7 +409,7 @@
   }
 
   /* ------------------------------------------------------------ start */
-  var playIntro = doc.classList.contains("bb-pending") && body.classList.contains("page-home") && !reduce;
+  var playIntro = !plain && doc.classList.contains("bb-pending") && body.classList.contains("page-home") && !reduce;
   if (playIntro) {
     intro = true; revealed = false; T = 0;
     doc.classList.add("bb-intro");
