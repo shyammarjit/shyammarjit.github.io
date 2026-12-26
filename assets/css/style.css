@@ -492,3 +492,8 @@ html.glow-cursor .cursor-ripple.go { animation: cg-ripple .6s cubic-bezier(.2, .
   100% { opacity: 0; box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); }
 }
 @media print { .cursor-glow, .cursor-ripple { display: none !important; } }
+
+/* ---------- Research pages: footer always at the bottom of the window ---------- */
+body.page-research { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body.page-research > main { flex: 1 0 auto; width: 100%; }
+body.page-research > footer { flex: none; width: 100%; }
