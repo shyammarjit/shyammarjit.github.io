@@ -61,6 +61,9 @@ JS = r"""
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);
   var KEY = "research-key-" + P.salt.slice(0, 12), BEAT = KEY + "-alive";
+  // "Remember this device": one entry per page group (the list, or one project with its notes).
+  // It records which salt it was made for, so a password change makes it stale and it is deleted.
+  var REM = "research-remember-" + (P.scope || "default");
   // The unlocked key lives only for this browsing session. A heartbeat proves the session is
   // still open; if the browser was closed (or the tab gone) for longer than GAP, lock again.
   var GAP = 15000;
@@ -91,7 +94,7 @@ JS = r"""
       window.addEventListener("online", function(){ location.reload(); });
     });
   }
-  function show(text){
+  function show(text, remembered){
     if (P.kind === "page") {
       // swap in the note only once this page has finished loading, so nothing of it is left behind
       var swap = function(){
@@ -106,9 +109,31 @@ JS = r"""
     } else {
       var box = document.getElementById("secret"); box.innerHTML = text; box.hidden = false;
       document.getElementById("lock").hidden = true; guard(KEY, BEAT);
+      if (remembered) {
+        var f = document.createElement("p"); f.className = "forget";
+        f.innerHTML = 'This device is remembered. <button type="button">Forget this device</button>';
+        f.querySelector("button").addEventListener("click", function(){ forget(); location.reload(); });
+        box.appendChild(f);
+      }
     }
   }
+  function forget(){
+    try { localStorage.removeItem(REM); sessionStorage.removeItem(KEY); sessionStorage.removeItem(BEAT); } catch(e) {}
+  }
+  async function tryRemembered(){
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(REM) || "null"); } catch(e) {}
+    if (!rec || !rec.k) return false;
+    if (rec.salt !== P.salt) { forget(); return false; }       // the password was changed: forget this device
+    try {
+      var key = await crypto.subtle.importKey("raw", u8(rec.k), "AES-GCM", false, ["decrypt"]);
+      var text = await open(key);
+      try { sessionStorage.setItem(KEY, rec.k); sessionStorage.setItem(BEAT, String(Date.now())); } catch(e) {}
+      show(text, true); return true;
+    } catch(e) { forget(); return false; }
+  }
   async function tryStored(){
+    if (await tryRemembered()) return true;
     var raw = null, last = 0;
     try { raw = sessionStorage.getItem(KEY); last = +sessionStorage.getItem(BEAT) || 0; } catch(e) {}
     if (!raw) return false;
@@ -128,11 +153,14 @@ JS = r"""
     try {
       var key = await derive(document.getElementById("pw").value);
       var text = await open(key);
+      var raw = btoa(String.fromCharCode.apply(null, new Uint8Array(await crypto.subtle.exportKey("raw", key))));
+      var keep = !!(document.getElementById("remember") || {}).checked;
       try {
-        sessionStorage.setItem(KEY, btoa(String.fromCharCode.apply(null, new Uint8Array(await crypto.subtle.exportKey("raw", key)))));
+        sessionStorage.setItem(KEY, raw);
         sessionStorage.setItem(BEAT, String(Date.now()));
+        if (keep) localStorage.setItem(REM, JSON.stringify({ salt: P.salt, k: raw }));
       } catch(e) {}
-      show(text);
+      show(text, keep);
     } catch(e) { msg.textContent = "Wrong password."; btn.disabled = false; }
   });
   tryStored().then(function(ok){ if (!ok) document.getElementById("lock").hidden = false; });
@@ -147,6 +175,10 @@ CSS = """
     .lock button{font:inherit;padding:10px 16px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--ink);color:var(--bg);cursor:pointer}
     .lock button:disabled{opacity:.6;cursor:default}
     #lock-msg{min-height:1.4em;color:var(--muted);font-size:14px;margin-top:10px}
+    .remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
+    .remember input{width:15px;height:15px;margin:0;accent-color:#fff}
+    .forget{margin-top:22px;font-size:13px;color:var(--faint)}
+    .forget button{font:inherit;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
     .topics{list-style:none;padding:0;margin:0;display:grid;gap:16px}
     .topic a{display:block;padding:20px 22px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
     .topic a:hover{border-color:var(--faint);transform:translateY(-1px)}
@@ -169,6 +201,7 @@ def lock_html(note, label=""):
             <input id="pw" type="password" placeholder="Password" aria-label="Password" required autofocus>
             <button type="submit">Unlock</button>
           </form>
+          <label class="remember"><input type="checkbox" id="remember"> Remember this device</label>
           <p id="lock-msg" role="status"></p>
         </div>
         <noscript><p>This page needs JavaScript to unlock.</p></noscript>"""
@@ -264,6 +297,7 @@ def main():
 
     # research/: the list of projects, master password only
     mkey, mcommon = new_key(master)
+    mcommon["scope"] = "list"
     cards = "\n".join(
         f'          <li class="topic"><a href="{p["id"]}/"><span class="org">{esc(p["org"])}</span>'
         f'<h3>{esc(p["title"])}</h3>' + (f'<p>{esc(p["summary"])}</p>' if p.get("summary") else "") +
@@ -282,6 +316,7 @@ def main():
     # research/<project id>/ and research/<note slug>/: one password per project
     for p in projects:
         key, common = new_key(pws[p["id"]])
+        common["scope"] = p["id"]
         head = (f'        <div class="project-head"><span class="topic"><span class="org">{esc(p["org"])}</span></span>'
                 f'<h3>{esc(p["title"])}</h3>' + (f'<p>{esc(p["summary"])}</p>' if p.get("summary") else "") + "</div>")
         d = os.path.join(OUT, p["id"]); os.makedirs(d)

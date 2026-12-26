@@ -28,6 +28,10 @@
     .lock button{font:inherit;padding:10px 16px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--ink);color:var(--bg);cursor:pointer}
     .lock button:disabled{opacity:.6;cursor:default}
     #lock-msg{min-height:1.4em;color:var(--muted);font-size:14px;margin-top:10px}
+    .remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
+    .remember input{width:15px;height:15px;margin:0;accent-color:#fff}
+    .forget{margin-top:22px;font-size:13px;color:var(--faint)}
+    .forget button{font:inherit;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
     .topics{list-style:none;padding:0;margin:0;display:grid;gap:16px}
     .topic a{display:block;padding:20px 22px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
     .topic a:hover{border-color:var(--faint);transform:translateY(-1px)}
@@ -67,6 +71,7 @@
             <input id="pw" type="password" placeholder="Password" aria-label="Password" required autofocus>
             <button type="submit">Unlock</button>
           </form>
+          <label class="remember"><input type="checkbox" id="remember"> Remember this device</label>
           <p id="lock-msg" role="status"></p>
         </div>
         <noscript><p>This page needs JavaScript to unlock.</p></noscript>
@@ -74,11 +79,14 @@
       </div>
     </section>
   </main>
-  <script type="application/json" id="payload">{"salt": "AGi9e/9xmXGU68eoE0w3wA==", "iter": 600000, "kind": "list", "iv": "sgeYY00M7AVxAumQ", "ct": "Xhs5FeslY7FphJ5FtWv4gKtR/ACKM1C/H/c7X3fVURyvAE6Xdl8eP9M0bXhCoSLjWbkf52slBIujXsIZWunMKm26iJ6H6OQMtalRjfPVBUWCy+y5u5cSe/U2Eesq8KHgMMKZkWTdj+NaDvD6K7Y6NBnkruEdhF1MMzBxC1BxNeLlWbF0LG/E7Qm/OWZii3B8badhiUN1q1e36vAjia+nG/2NeeduQTB0tJSoIKU0rEBwupbI6RwNsKxEwn+2wa5nIQx1OzWZyc00ya1yAEKQdrnidGh28/a5F/Al5OzKUx1zdwes8ISLbtgWxJB2Hku/XpinqAvCPm1FNBgQB73MA7Goxmcpq2JSCUcHQd4GqQWYpMmWo1GxmPysho2ebrejA+/53gRkbLNBJrTmZiccIVz0beJaMvDk7DEYvsFU9oRh5R9W/CPRQG1lKhAZuz+hbUsvdIoP9tC1v5BKrnXB4NIOe6zIoGloglfXqeZh7ogwB1ijPHG2f6tr3cEvw55yy/oUmfNrmQCR0cVaguq993nj+GuM8vIDo1ZuOvXIXT4EESrhJlJqsvu56dOT30L8nxjTX2wJjqKVCVe13iiJGlj47Bq1rJL7AdZaFC5Jn+FLHYpiRlvQ8o/qm3WzS4K0ihOV1JcO5kyi+sR4QeFf0F13Hop5P+1XTdgryJeywGhm9vN6ELbMl0YtU0L4hk3OEg3ByBiVsj0gX+kW/lQmvW6N7jjYl/7GOf3GRCmqIrr9DN/n1QJSOFGh1cxtXiR0Uaeto9HsPZ5SHYtyftOT+tW9IHgr1wJbKUhPWb86dxyqoOXNmEfz4d90kN+vh32hOvRUPE9919z0DvEetNCbuMYQeYPH7kpRUjTVnCvadLsw5DcnwN0Kr4Xg+DeUqZFcrc9zkAkCGXc2voWoOTBn/l2iDniwlh+AH19/Afk8pZMET/m9sPIWVagP0h99Z9Z2FuIH+MeIcsIz5LLfgXC36R3oZcTOzVhPpgYD99s9OzsCPLwAiL1BfxsRY+ToG3n3kSeJheWLac8fdaYv01QhTzCqLv9YtNF+/PFyFOisBxQZ2Uwa2doc98Ix2XKgwnevgrDE8iWACdahjH0aN/flZgCclGgwLK7DoQU1r0xJNzloDWJBOXAMTKtt5Q7PFB0QkwnLk59JB5W12aAuWwA6MgCB0kqG/b/ds1k1txJHvm/kbVIt2+GI8tr1yRvwfUpWbcF6J/HK3pXX9Wtp7NwHthomRFYaZfFqo+yFZtUzOI1/BcuUop5eB3ZZELCogmlEFXmJFsuumeWrlhLgaV+2FCYgJvVxkUjy/zfUd0954k8tlQYN1dgFFrPJdP+p3FDYpXuhTwc6/SuIcPDpaTh8XjlhlUeTUoY="}</script>
+  <script type="application/json" id="payload">{"salt": "C2rM5eftZIshcWjbtwiWvw==", "iter": 600000, "scope": "p-d85d276f", "kind": "list", "iv": "9BVEVBft6cz4asmk", "ct": "+IWimunN2b4eajd+HVYry6Xn1EJwTtU4dbyYbQo9pzrMzlqBavrTOajzFTxXTNVeFgwHwWz/K06G/iYPfywfrpC6vhlisO1TzaTAT2NgmD2eUOqvZq6+045PvKfoPcB/s+HBv/f4CcOgVwXa4qu+yXhCf5CutsLCe/a60rVxaaMb8z0lejG3gdy078JKLQtcXSxNoZ5rMGkZ+wks61s3Mh/W3X/fg+p5x6yWJp77A0GQbj8OhDHEtCHHYnjV9X2at3DLRVjXoTZtKWsdgAZ3IhrTLhX2y84zF9zZnqRfrsUnJijb56hGlzsi1vsgo+tfOSBaxNqFQ3oCyBNTOjcRdfuZ/GTTOxnO5vrdi2to4PIUBHFLFoeE+v+kJHd5bCPgtYDpJV4CIrKyOxyFumimEo+r95np7LVTpePqF2H1/WYBcZXcjm9TLhR9ciiM0cEbhUeGz5Z8QLERKHOPCdFyuZ3WOyNyzfV/YjizaSS3xaLjJu3Gi/nrV74GseivMUDns48dpS6WqEJy8QmLNP6i0mFH2iIKTXHqzTSzosrKvR4kiQO7DLYXOvz1tUmqY+ClT+iNq97VtNa/26Wul6ib3DulJxLkpRAkFOPiNbp1/vDhdcOQw72ENn0sbr8O3RHwHxODmuPLMQaguKnm1WNAtbFfv7Hj3aws4cxNAOGQhIG9ME524UIGfYDhKoJ/rE3uOAvi/dNr6EEgPypW3MgW6zfACjRnlh9q9GBrJnLMkMdQEtMr+I89b1EP8VWG0veHedQkEPkVgjtCertbY0sYh/qIhiaL0goZAJW3WV38TSQt6LfRD2//VRBlJha9F97BuTb8pQtpSxilYFquvaGQG1SLCw/3ln6ZuV52Y51Ip3JV1YIMXvc5scw+hSS9SAT0e9BK6n1Siht7QAZhXC7/eJJ/Hp/vQUI69+Bim/GWWFUE6HaNF0UUFjMJxKw3/BYdH/kK85h6AkEs4r5K/kBDePDHzupRVEywBSkbv0voGkOowinb5Hlxy79ZWTwxbETr97MR5HEN/8eS8b2zKBFU6y54biZAxqmbSl64XMx+frZcUOp0jZS53grMp1WRMNHNPunomjHz9FMZEFKLLoxtKvRh6GxQ9GuH1DH5Y6ZthxjhnOeMUSSnBudMKOCMU2PM1mjmSgv1av0nNt0lIJb23dDCoKvrS65Tck5aC32QfWNcg0Z3Tu2FnNCi2XDOJnwrmQo5LU6lh2a4ricCnIiloR8sq6SSU1s05a08dcQrYZcYw9R/GEQQZKxEGYkfZdZ3MADvzcXWBKbgxtcFWgYQ8ya/3SQpaulXhkkZSiUc6Uxq7iNABuym1c8rKMcMII8JYsYwe7nVFBu3pQsL1gFrd/OI/eSRc24="}</script>
   <script>
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);
   var KEY = "research-key-" + P.salt.slice(0, 12), BEAT = KEY + "-alive";
+  // "Remember this device": one entry per page group (the list, or one project with its notes).
+  // It records which salt it was made for, so a password change makes it stale and it is deleted.
+  var REM = "research-remember-" + (P.scope || "default");
   // The unlocked key lives only for this browsing session. A heartbeat proves the session is
   // still open; if the browser was closed (or the tab gone) for longer than GAP, lock again.
   var GAP = 15000;
@@ -109,7 +117,7 @@
       window.addEventListener("online", function(){ location.reload(); });
     });
   }
-  function show(text){
+  function show(text, remembered){
     if (P.kind === "page") {
       // swap in the note only once this page has finished loading, so nothing of it is left behind
       var swap = function(){
@@ -124,9 +132,31 @@
     } else {
       var box = document.getElementById("secret"); box.innerHTML = text; box.hidden = false;
       document.getElementById("lock").hidden = true; guard(KEY, BEAT);
+      if (remembered) {
+        var f = document.createElement("p"); f.className = "forget";
+        f.innerHTML = 'This device is remembered. <button type="button">Forget this device</button>';
+        f.querySelector("button").addEventListener("click", function(){ forget(); location.reload(); });
+        box.appendChild(f);
+      }
     }
   }
+  function forget(){
+    try { localStorage.removeItem(REM); sessionStorage.removeItem(KEY); sessionStorage.removeItem(BEAT); } catch(e) {}
+  }
+  async function tryRemembered(){
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(REM) || "null"); } catch(e) {}
+    if (!rec || !rec.k) return false;
+    if (rec.salt !== P.salt) { forget(); return false; }       // the password was changed: forget this device
+    try {
+      var key = await crypto.subtle.importKey("raw", u8(rec.k), "AES-GCM", false, ["decrypt"]);
+      var text = await open(key);
+      try { sessionStorage.setItem(KEY, rec.k); sessionStorage.setItem(BEAT, String(Date.now())); } catch(e) {}
+      show(text, true); return true;
+    } catch(e) { forget(); return false; }
+  }
   async function tryStored(){
+    if (await tryRemembered()) return true;
     var raw = null, last = 0;
     try { raw = sessionStorage.getItem(KEY); last = +sessionStorage.getItem(BEAT) || 0; } catch(e) {}
     if (!raw) return false;
@@ -146,11 +176,14 @@
     try {
       var key = await derive(document.getElementById("pw").value);
       var text = await open(key);
+      var raw = btoa(String.fromCharCode.apply(null, new Uint8Array(await crypto.subtle.exportKey("raw", key))));
+      var keep = !!(document.getElementById("remember") || {}).checked;
       try {
-        sessionStorage.setItem(KEY, btoa(String.fromCharCode.apply(null, new Uint8Array(await crypto.subtle.exportKey("raw", key)))));
+        sessionStorage.setItem(KEY, raw);
         sessionStorage.setItem(BEAT, String(Date.now()));
+        if (keep) localStorage.setItem(REM, JSON.stringify({ salt: P.salt, k: raw }));
       } catch(e) {}
-      show(text);
+      show(text, keep);
     } catch(e) { msg.textContent = "Wrong password."; btn.disabled = false; }
   });
   tryStored().then(function(ok){ if (!ok) document.getElementById("lock").hidden = false; });
