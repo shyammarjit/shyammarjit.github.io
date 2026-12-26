@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""Build the password-protected Research section (research/).
+"""Build the password-protected Research section (research/), organised by project.
 
-The topic pages are encrypted in the browser's own format (AES-256-GCM, key from
-PBKDF2-SHA256), so the public repository only ever holds ciphertext. Keep the
-plain sources OUTSIDE this repository.
+Two layers of passwords:
+  * the master password opens research/ itself: the list of all projects;
+  * every project has its own password, which opens that project's page and its notes.
+A project password never reveals the list or any other project, and project pages live at
+opaque addresses (research/p-xxxxxxxx/) so folder names in the public repo give nothing away.
+
+Everything is encrypted in the browser's own format (AES-256-GCM, key from PBKDF2-SHA256,
+600,000 iterations), so the public repository only ever holds ciphertext. Keep the plain
+sources OUTSIDE this repository.
 
 Source folder layout (default: ../research-private, next to this repo):
-    topics.json            [{"slug", "title", "summary", "updated", "src"}, ...]
-    <src>.html             one full HTML page per topic
+    projects.json   {"projects": [{"id": "p-1a2b3c4d", "title", "org", "summary",
+                                   "password_env": "RESEARCH_PW_...",
+                                   "notes": [{"slug", "title", "summary", "updated", "src"}]}]}
+    <src>.html      one full HTML page per note (its back link should point to ../<project id>/)
 
 Usage (from the repository root):
     pip install cryptography
     python3 tools/build_research.py [--src ../research-private]
-The password is read from $RESEARCH_PASSWORD, or asked for. Use the same
-password on every build, or all pages must be rebuilt together (they are).
-Changing the password: just rebuild with the new one.
+The master password is read from $RESEARCH_PASSWORD and each project password from the
+variable named by its "password_env"; any that is missing is asked for.
+Changing a password: rebuild with the new one.
 """
 import argparse
 import base64
@@ -138,6 +146,11 @@ CSS = """
     .topic h3{font-family:var(--serif);font-size:22px;margin:0 0 6px}
     .topic p{margin:0;color:var(--ink-2)}
     .topic .meta{font-size:13px;color:var(--faint);margin-top:10px}
+    .topic .org{display:inline-block;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);padding:2px 9px;border-radius:999px;margin-bottom:10px}
+    .project-head{margin-bottom:22px}
+    .project-head h3{font-family:var(--serif);font-size:30px;line-height:1.15;margin:6px 0 10px;color:var(--ink)}
+    .project-head p{margin:0;color:var(--ink-2)}
+    .empty-note{padding:20px 22px;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--muted)}
   </style>
 """
 
@@ -167,56 +180,98 @@ def shell(title, body, payload, prefix):
             + f"  <script>{JS}</script>\n" + foot)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default=os.path.join(os.path.dirname(ROOT), "research-private"))
-    a = ap.parse_args()
-    topics = json.load(open(os.path.join(a.src, "topics.json"), encoding="utf-8"))
-    pw = os.environ.get("RESEARCH_PASSWORD") or getpass.getpass("Research password: ")
-    if len(pw) < 12:
-        sys.exit("Use a password of at least 12 characters.")
-    salt = secrets.token_bytes(16)
-    key = PBKDF2HMAC(algorithm=SHA256(), length=32, salt=salt, iterations=ITER).derive(pw.encode("utf-8"))
-    common = {"salt": b64(salt), "iter": ITER}
-
-    if os.path.isdir(OUT):
-        shutil.rmtree(OUT)
-    os.makedirs(OUT)
-
-    items = "\n".join(
-        f'          <li class="topic"><a href="{t["slug"]}/"><h3>{html.escape(t["title"])}</h3>'
-        f'<p>{html.escape(t["summary"])}</p><p class="meta">Updated {html.escape(t["updated"])}</p></a></li>'
-        for t in topics)
-    listing = f'        <ul class="topics">\n{items}\n        </ul>'
-    body = f"""  <main id="main" class="wrap">
-    <section class="section" id="research-topics">
+def page_body(note):
+    return f"""  <main id="main" class="wrap">
+    <section class="section">
       <div class="section-label"><h2>Research</h2></div>
       <div class="section-body">
-{lock_html("These notes on ongoing work are private. Enter the password to see the topics.")}
+{lock_html(note)}
         <div id="secret" hidden></div>
       </div>
     </section>
   </main>
 """
-    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(shell("Research &middot; Shyam Marjit", body, dict(common, kind="list", **encrypt(key, listing)), "../"))
 
-    for t in topics:
-        page = open(os.path.join(a.src, t["src"]), encoding="utf-8").read()
-        d = os.path.join(OUT, t["slug"])
-        os.makedirs(d)
-        body = f"""  <main id="main" class="wrap">
-    <section class="section">
-      <div class="section-label"><h2>Research</h2></div>
-      <div class="section-body">
-{lock_html("This research note is private. Enter the password to read it.")}
-      </div>
-    </section>
-  </main>
-"""
+
+def ask(env, label):
+    pw = os.environ.get(env) if env else None
+    pw = pw or getpass.getpass(f"{label}: ")
+    if len(pw) < 12:
+        sys.exit(f"{label}: use a password of at least 12 characters.")
+    return pw
+
+
+def new_key(pw):
+    salt = secrets.token_bytes(16)
+    key = PBKDF2HMAC(algorithm=SHA256(), length=32, salt=salt, iterations=ITER).derive(pw.encode("utf-8"))
+    return key, {"salt": b64(salt), "iter": ITER}
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def note_cards(notes):
+    if not notes:
+        return '        <p class="empty-note">No notes in this project yet.</p>'
+    items = "\n".join(
+        f'          <li class="topic"><a href="../{n["slug"]}/"><h3>{esc(n["title"])}</h3>'
+        f'<p>{esc(n["summary"])}</p><p class="meta">Updated {esc(n["updated"])}</p></a></li>' for n in notes)
+    return f'        <ul class="topics">\n{items}\n        </ul>'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default=os.path.join(os.path.dirname(ROOT), "research-private"))
+    a = ap.parse_args()
+    projects = json.load(open(os.path.join(a.src, "projects.json"), encoding="utf-8"))["projects"]
+    slugs = [n["slug"] for p in projects for n in p["notes"]] + [p["id"] for p in projects]
+    if len(slugs) != len(set(slugs)):
+        sys.exit("Project ids and note slugs must all be different.")
+
+    master = ask("RESEARCH_PASSWORD", "Master research password")
+    pws = {p["id"]: ask(p.get("password_env"), f'Password for "{p["title"]}"') for p in projects}
+
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+
+    # research/: the list of projects, master password only
+    mkey, mcommon = new_key(master)
+    cards = "\n".join(
+        f'          <li class="topic"><a href="{p["id"]}/"><span class="org">{esc(p["org"])}</span>'
+        f'<h3>{esc(p["title"])}</h3>' + (f'<p>{esc(p["summary"])}</p>' if p.get("summary") else "") +
+        f'<p class="meta">{len(p["notes"])} note{"s" if len(p["notes"]) != 1 else ""}</p></a></li>'
+        if p["notes"] else
+        f'          <li class="topic"><a href="{p["id"]}/"><span class="org">{esc(p["org"])}</span>'
+        f'<h3>{esc(p["title"])}</h3>' + (f'<p>{esc(p["summary"])}</p>' if p.get("summary") else "") +
+        '<p class="meta">No notes yet</p></a></li>'
+        for p in projects)
+    listing = f'        <ul class="topics">\n{cards}\n        </ul>'
+    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
+        f.write(shell("Research &middot; Shyam Marjit",
+                      page_body("These projects are private. Enter the password to see them."),
+                      dict(mcommon, kind="list", **encrypt(mkey, listing)), "../"))
+
+    # research/<project id>/ and research/<note slug>/: one password per project
+    for p in projects:
+        key, common = new_key(pws[p["id"]])
+        head = (f'        <div class="project-head"><span class="topic"><span class="org">{esc(p["org"])}</span></span>'
+                f'<h3>{esc(p["title"])}</h3>' + (f'<p>{esc(p["summary"])}</p>' if p.get("summary") else "") + "</div>")
+        d = os.path.join(OUT, p["id"]); os.makedirs(d)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
-            f.write(shell("Research &middot; Shyam Marjit", body, dict(common, kind="page", **encrypt(key, page)), "../../"))
-    print(f"Wrote research/index.html and {len(topics)} encrypted topic page(s).")
+            f.write(shell("Research &middot; Shyam Marjit",
+                          page_body("This project is private. Enter its password to see the notes."),
+                          dict(common, kind="list", **encrypt(key, head + "\n" + note_cards(p["notes"]))), "../../"))
+        for n in p["notes"]:
+            page = open(os.path.join(a.src, n["src"]), encoding="utf-8").read()
+            d = os.path.join(OUT, n["slug"]); os.makedirs(d)
+            with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+                f.write(shell("Research &middot; Shyam Marjit",
+                              page_body("This research note is private. Enter the project password to read it."),
+                              dict(common, kind="page", **encrypt(key, page)), "../../"))
+    n_notes = sum(len(p["notes"]) for p in projects)
+    print(f"Wrote research/index.html, {len(projects)} project page(s) and {n_notes} note page(s).")
 
 
 if __name__ == "__main__":

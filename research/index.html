@@ -16,8 +16,9 @@
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=f98852f8">
   <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="../assets/js/cosmos.js?v=7d6688bb" defer></script>
   <script data-goatcounter="https://shyammarjit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
   <style>
@@ -33,6 +34,11 @@
     .topic h3{font-family:var(--serif);font-size:22px;margin:0 0 6px}
     .topic p{margin:0;color:var(--ink-2)}
     .topic .meta{font-size:13px;color:var(--faint);margin-top:10px}
+    .topic .org{display:inline-block;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);padding:2px 9px;border-radius:999px;margin-bottom:10px}
+    .project-head{margin-bottom:22px}
+    .project-head h3{font-family:var(--serif);font-size:30px;line-height:1.15;margin:6px 0 10px;color:var(--ink)}
+    .project-head p{margin:0;color:var(--ink-2)}
+    .empty-note{padding:20px 22px;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--muted)}
   </style>
 </head>
 <body class="page-research">
@@ -50,11 +56,11 @@
     </div>
   </header>
   <main id="main" class="wrap">
-    <section class="section" id="research-topics">
+    <section class="section">
       <div class="section-label"><h2>Research</h2></div>
       <div class="section-body">
         <div class="lock" id="lock" hidden>
-          <p class="contact-lead">These notes on ongoing work are private. Enter the password to see the topics.</p>
+          <p class="contact-lead">These projects are private. Enter the password to see them.</p>
           <form id="lock-form" autocomplete="off">
             <input id="pw" type="password" placeholder="Password" aria-label="Password" required autofocus>
             <button type="submit">Unlock</button>
@@ -66,7 +72,7 @@
       </div>
     </section>
   </main>
-  <script type="application/json" id="payload">{"salt": "RzIpdF5decx+6271bvNE7w==", "iter": 600000, "kind": "list", "iv": "lpNV2kDcwSow0kyD", "ct": "8fWtbyjaByqg+Ty7qE3FlUhEk27xkkYsHzK7Dd57gCaAalAawDFRpyFbBAcDqpZMjg0HOsk+GE5kOBn4yO0Axl4cgc3dHVtBAPzSPWZIqP9BiNlLsI9lXBal180VfW9raHePzlC7b/II2HvDSNsZz6ai7oT7kr+mBmoAs0VFvjzsSVvyXj69ISkj3N2S0T/9ninMJcY0um5QlJqe3LayvwFQE8eYMIec1rpb7GAj5j5uuj/q9TVPgwct6j6UdZ/cbioH/g11wyEaTloKCWx4TkLzz7cLzWjZQhSIhyZLcJYEE9yltdyz69FrbdQ7bcapk3tOsCDMKqUV4H/5YOEUEcH//lj9GNB2VA3duMnBjFj+p3byTgtlz65X/dqFGTmgXTq41q1yAp2jxEWzXQbiRp/ZcO+SwRBTH8lXCWu1zDbX4yuOQWCQLN3rIadl7t/fnG/kA8xkqvDs0tFK+AbZi3LMeOhVYyaHNExdqGhek9Qt0danabHmpF4H6JGq4/GhiigDKKfMh2+HD+MQ9bg1E9C8USb/9FgP3Ntz6mLiqurDx2A1tZwL3VZczeB9GsPDQ2OD14TZL3chjMRnsMh9qSYPlAuFFDbqWXY3E7/Ar/HyTKaelQvr351Ate5W54mIrx9xLKnugSHJPgql1UOsvv3uGqcwKBFujvZZSi2JK8yjQ2rcrJ84AmsYRVFrQ3he2MPgbOavRFUSP8GrIQWRray0XOCBZwc6dfiYO/aVFhc0YoNmyd7+hh7sYidoAjEzW5WSYKP1dRw1NSp/1h1Hbj8RCWaPsjnkJgWygB4H4Hh8CR7dUZuBAvf9bZMUZ+SXkaMxtp2qu98ZLTmSqnwyMQgnOIIyMI7iaHNrpRfTwUdJhWQkvv2lEWQ0ivmVb7o8stXcMV1BEsXnpmWDC5eyhBPGO0UmePv7sszXphV8bFKcVEvY56dSlSXbhvnq8O4sN0fkBLqwZKcunSUxT94UO2SqDwnTh7sz8RIRyIRjz/QP3ZjBB2qfiXUXjF8VE5SZ0YHn5rHvJAjljwZfwBM9Y8vQJ58="}</script>
+  <script type="application/json" id="payload">{"salt": "LBjj0PR//QMdUZtqOhLdpQ==", "iter": 600000, "kind": "list", "iv": "hXG+f3PYHJvvg7mR", "ct": "9Q5XOJQqdarvZus7TBEzLB5b9T2IoEEg+0zbomggrGEcUZr5+twb8PCLq5QmMAgG+CRyCIc+8HFM8FFaJWdwsl+EjwWdynvHEOoXq6WqPfdSOGW2BYZ5uLdGumcepsBuM4qsINJ9V4c161riiZUIafCdmuDESCRypG6GmSxf5Dv+PF7ESL351tkFiCgA5b0Q+MrE232UwKmJgTOU0upuWd5kNqG5YnRU+pz2NnwhY5PHDVYqylyIbW01PRsCXWBXcOO54t2YQM5BUJP2Lqlq6wVPrK1yqGSbQ9N59FBJEOgPbR+Cg2V1k2G7WMkTyQ2BaG/PJCqz4MUZAS1WwEEETlsyOufBNsglDl/jo8K40b3IIEJbDeRhF7xEdAeJ7j44hgT5WHPcbFdK8484WvY4S2QWF9lWjFxDIQaouVe+CkzKAX+SAMDH9E3AriZDOVVfSIh6uwetpncX0bKf9joaAv+YbC6rbE6M4OJDCNqKM07k/lv1WKmdDbPdlXgigy3EmtlLKaHSN/HdIaHPdPgUoOdpn8lQXcUsOaLhTLpRYTkaYXwwlXIGtyNutGFU3poxBT4VnzNPoeSrlYeAUnsy2F5Gp6Xaz28MITCv3AcDxnGPfeL1onZqgPs1dQCDSmprtiOxMhtTWLyfpMRRg4cZd2frzBCODdHJYG1bTURq5Cp5FXaGmntPMdTy+m1VGsN0PZaYk2oqgWaBYZaCMRnrU8oXcWolCBlZVAzpDvRwkoEvbXcRdij4bwSufuNk00p4J18eMIpZJrtT0IfSwxinsU9dCvzTGK3GSj4gO+rXwtX6Y1XTiFKnpadwlZSVBGvzmiCGMvtU65eaPNWgBfMiX2P80S3A3HZG12C5cFCxomVWStg6XGJnq2Fw9i/oFZPotJdk+/v+khwKUOxvbCe+xU+bXXV3iQVke5Oi18ZP37ja4z8YKAyL8Rt8WvRoT63ryYhJCvsBeP0Xy50vnieXn2O/YBFWbbU="}</script>
   <script>
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);
@@ -147,6 +153,6 @@
     <span>Design inspired by <a href="https://deepakpathak.com/">Deepak Pathak&rsquo;s site</a> &middot; <a href="#top">Back to top</a></span>
     </div>
   </footer>
-  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/site.js?v=c362414b" defer></script>
 </body>
 </html>
