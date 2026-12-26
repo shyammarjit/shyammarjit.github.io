@@ -52,7 +52,10 @@ def encrypt(key, text):
 JS = r"""
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);
-  var KEY = "research-key-" + P.salt.slice(0, 12);
+  var KEY = "research-key-" + P.salt.slice(0, 12), BEAT = KEY + "-alive";
+  // The unlocked key lives only for this browsing session. A heartbeat proves the session is
+  // still open; if the browser was closed (or the tab gone) for longer than GAP, lock again.
+  var GAP = 15000;
   function u8(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }
   async function derive(pw){
     var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
@@ -63,15 +66,41 @@ JS = r"""
     var pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:u8(P.iv)}, key, u8(P.ct));
     return new TextDecoder().decode(pt);
   }
+  // Runs inside the unlocked page: keeps the session alive and locks on disconnect.
+  function guard(KEY, BEAT){
+    function beat(){ try { sessionStorage.setItem(BEAT, String(Date.now())); } catch(e) {} }
+    function wipe(){ try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(BEAT); } catch(e) {} }
+    beat(); setInterval(beat, 5000);
+    document.addEventListener("visibilitychange", beat);
+    window.addEventListener("pagehide", beat);
+    window.addEventListener("pageshow", function(e){ if (e.persisted) location.reload(); });
+    window.addEventListener("offline", function(){
+      wipe();
+      document.documentElement.innerHTML = '<head><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>Locked</title></head><body style="margin:0;min-height:100vh;display:grid;place-content:center;' +
+        'background:#10100e;color:#ccc7bb;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+        '<p>Connection lost, so this page has been locked.<br>Reconnect to sign in again.</p></body>';
+      window.addEventListener("online", function(){ location.reload(); });
+    });
+  }
   function show(text){
-    if (P.kind === "page") { document.open(); document.write(text); document.close(); }
-    else { var box = document.getElementById("secret"); box.innerHTML = text; box.hidden = false;
-           document.getElementById("lock").hidden = true; }
+    if (P.kind === "page") {
+      var g = "<script>(" + guard.toString() + ")(" + JSON.stringify(KEY) + "," + JSON.stringify(BEAT) + ");<\/script>";
+      text = /<\/body>/i.test(text) ? text.replace(/<\/body>/i, g + "</body>") : text + g;
+      document.open(); document.write(text); document.close();
+    } else {
+      var box = document.getElementById("secret"); box.innerHTML = text; box.hidden = false;
+      document.getElementById("lock").hidden = true; guard(KEY, BEAT);
+    }
   }
   async function tryStored(){
-    var raw = null;
-    try { raw = sessionStorage.getItem(KEY); } catch(e) {}
+    var raw = null, last = 0;
+    try { raw = sessionStorage.getItem(KEY); last = +sessionStorage.getItem(BEAT) || 0; } catch(e) {}
     if (!raw) return false;
+    if (!navigator.onLine || Date.now() - last > GAP) {      // browser was closed, or we are offline
+      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(BEAT); } catch(e) {}
+      return false;
+    }
     try {
       var key = await crypto.subtle.importKey("raw", u8(raw), "AES-GCM", false, ["decrypt"]);
       show(await open(key)); return true;
@@ -84,7 +113,10 @@ JS = r"""
     try {
       var key = await derive(document.getElementById("pw").value);
       var text = await open(key);
-      try { sessionStorage.setItem(KEY, btoa(String.fromCharCode.apply(null, new Uint8Array(await crypto.subtle.exportKey("raw", key))))); } catch(e) {}
+      try {
+        sessionStorage.setItem(KEY, btoa(String.fromCharCode.apply(null, new Uint8Array(await crypto.subtle.exportKey("raw", key)))));
+        sessionStorage.setItem(BEAT, String(Date.now()));
+      } catch(e) {}
       show(text);
     } catch(e) { msg.textContent = "Wrong password."; btn.disabled = false; }
   });
