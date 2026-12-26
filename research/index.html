@@ -24,12 +24,16 @@
   <style>
     .lock{max-width:420px}
     .lock form{display:flex;gap:10px;margin-top:18px}
-    .lock input{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+    .lock input[type=password]{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
     .lock button{font:inherit;padding:10px 16px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--ink);color:var(--bg);cursor:pointer}
     .lock button:disabled{opacity:.6;cursor:default}
     #lock-msg{min-height:1.4em;color:var(--muted);font-size:14px;margin-top:10px}
-    .remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
-    .remember input{width:15px;height:15px;margin:0;accent-color:#fff}
+    .remember{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;line-height:1;color:var(--muted);cursor:pointer;user-select:none;transition:color .2s}
+    .remember:hover{color:var(--ink)}
+    .remember input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0;border:1px solid var(--faint);border-radius:4px;background:transparent center/12px 12px no-repeat;cursor:pointer;transition:background-color .2s,border-color .2s}
+    .remember:hover input{border-color:var(--ink-2)}
+    .remember input:checked{background-color:#fff;border-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+    .remember input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .forget{margin-top:22px;font-size:13px;color:var(--faint)}
     .forget button{font:inherit;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
     .topics{list-style:none;padding:0;margin:0;display:grid;gap:16px}
@@ -77,7 +81,7 @@
       </div>
     </section>
   </main>
-  <script type="application/json" id="payload">{"salt": "YFU8P8NrDZPRC78cJa8c4A==", "iter": 600000, "scope": "list", "kind": "list", "iv": "6INMuEfIcLC92/Nu", "ct": "sULLL4izqh9ELSI5CujFCUT3nGZc+fdLLQOVYpv5Z+toT/VD4sXPSZw8AbmJdh9JyNeXBjYKXJwNQKKtcu6Olc3OoYVl/WFIvEi/U2rGYBX2paSYP2gD+pr7+TkOzMW6i4lPNZqnR8eNDKJSmloSvgQc/R2AKgM4izOPqQLDb7WtghFESwQqZGs/qK+DBdWvZYZArvhbfkQULjanpfo/pcuNO1p71ZBvPnvsx0JeF7oLa7F0wz+lm6c1Ay9Cx3QRNX3xI4bJDLI4UDlrzCoBRVIyqQL8bdFG8meMJuwuabI61ycZP4SmJF+zC0knyNYgxTl7/YlA3JwYXBdJcr+r9h+Dr/wC+6OoxSJKf/IRHtyGkfjDleRzYV0/o1hPenmKLM7brzFYoCxl/vdBb8VHtmlVlSF3umwQtjiJOBNkT3EipW/xh+jijhEBQ/2JRh97fzPsHfNWnFGPGz+s/TVABT9TB7F3Q5f4iOdrOsHN+DxtiXQ+9xgHiCLYRAaPKlKbyOYhhlal48JYbMUw0pwWJJUQoKQYFtrewD+fPcR+Oiv21Xfp5xZ38o0uKNIHSWweTVJwSp7v3kATFSQBtgXLyP0HDh2r+x3/IfSRTZpt66UEDPjwURlZRr8CdFfXAwXd+6EqcsPoU+Hab6QSkIvzrJf8mIpzi9qqzGHRGvZSJJMVMxd5r7hyhuNSlNDMm/4Tlrth9JbDn2leCoW4g5po0nvyzDbKsUsSX0wJZOTgIJ35aEUFFU/Yfa0Ix0yTfdpRVwdU524OSJli6vVlwphIAoa3w4tMfd561Ieb6AhdhFd3Hou9tgFuo7J8wCAE8vjNXQpkCN+8w/VxZfV55V97R5E9VeQL+hyx9SGklfV0q8fmyAtNG69MRf59H7IzJoH8wOmXGVEeDWuRuAWfJ6RT/+F9oRcigBJonkMvLEcg7JM5SV9jrKrVuAghFbiBVvkePtKkryfSOc/13aZ00/CXA5PBAoIRM+4="}</script>
+  <script type="application/json" id="payload">{"salt": "nYJCR70zDzXCsfwsgu7sZQ==", "iter": 600000, "scope": "list", "kind": "list", "iv": "Vm29lt3KNXu2APk5", "ct": "t33fV9WkX8jSQR0xzYRctXefdmE4BwESigTlZ/BniiZUQoC6d+IgAm0SFBmxgTcexZasKib6M3s0y7Nbe4LDBOEexP0LLscXoY+x5UAX71bZs0LxJ+/a24uUZwvoalfewuw/i9XLWuW1LJ+RwfGYytHCk917oVpCYuSpT7s6wxUhlWDUJM920JJGwbiWvDKTGVWodOV0A7aN+/xMLjfgP7jAIC1+erFCNL+aRYx/YdTvX5zxZ5RnZILhZ+eL7w7yvuXKerewhgp9engdaco10f2y1GmzFUhWcor9koL8j4CPgW1iqKRT87GbXoVUr7jIDnSwjwsk/urGQ2aH8YdNU15Y/cUkZ1ZOhs9p0Kvd0D4QG41+fpNdu3yM4JmiYQYE120ds95IvHgPJxv41xmEHkgulL4vM6+pV4OqkjrLdA4thaaMZVdRzbgV1C6C6QRsEcpM/OTuM1z/+UkDCUNMDZAPpRSv10toNSsQXAHKp5dlWH8JLKT9EzqKjbDE1RS90WptdokVxdj4vXYULJ4bdGFdiIJxAd62QHEBK0LqpxHR0PGWaKgsGUOYA/FUNkGUVMVNEgwE6efTY2TWxSIXQzcfC1qdHwp6lh96cYz7oCDusDay989WlL2nBSOjIxDmXLwUMzxvAoQXlOH1ETenD6ExZohr9M+omEBcmxei1ceBzJBVM1ovHjRWVD9SsQ5Xt2Cco3IHlGklQ8Xa+4PMl2i9dnOQKEk1wzOuT9PgYFla9oC9kfV+Y15kIgQtTpyQpVZY+4UzQDlHu94Mr6FEnOYijbO2Bj47D0krveVA4yBYiM0D6pH/3Sk6mT0jeMkdhYxeRXkOw3S5muHmzAj3XHug7OSvCrDjzk5K9Y+rz68m8G0MiB9q4hcNgS+22GdepFUIs14sCKYzSEzGfa9lfGNcKAbeLJuNvvijPAiu5ke6AdxZb6qPdTIQP4dJZJZx4JAKBlEhZ/jPwJe8cgUxBc32jtF30hM="}</script>
   <script>
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);

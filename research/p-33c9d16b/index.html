@@ -24,12 +24,16 @@
   <style>
     .lock{max-width:420px}
     .lock form{display:flex;gap:10px;margin-top:18px}
-    .lock input{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+    .lock input[type=password]{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
     .lock button{font:inherit;padding:10px 16px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--ink);color:var(--bg);cursor:pointer}
     .lock button:disabled{opacity:.6;cursor:default}
     #lock-msg{min-height:1.4em;color:var(--muted);font-size:14px;margin-top:10px}
-    .remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
-    .remember input{width:15px;height:15px;margin:0;accent-color:#fff}
+    .remember{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;line-height:1;color:var(--muted);cursor:pointer;user-select:none;transition:color .2s}
+    .remember:hover{color:var(--ink)}
+    .remember input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0;border:1px solid var(--faint);border-radius:4px;background:transparent center/12px 12px no-repeat;cursor:pointer;transition:background-color .2s,border-color .2s}
+    .remember:hover input{border-color:var(--ink-2)}
+    .remember input:checked{background-color:#fff;border-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+    .remember input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .forget{margin-top:22px;font-size:13px;color:var(--faint)}
     .forget button{font:inherit;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
     .topics{list-style:none;padding:0;margin:0;display:grid;gap:16px}
@@ -79,7 +83,7 @@
       </div>
     </section>
   </main>
-  <script type="application/json" id="payload">{"salt": "fgEHFG+KUwvXpT3buaFIBA==", "iter": 600000, "scope": "p-33c9d16b", "kind": "list", "iv": "xN7BM0Kuz2TvUwL+", "ct": "05OuDav257NILVa/QDqmi0d6QktAROnd/JgCuhCwOHKkEfol/TwUyg29rLLmMgZj++KX9BHBSKWyczeAPscMegfqzb0d5991Zgo4BkOyiMmgwIKChUs96YZySD34hXWDZnOJCyNqYqlF9naFRWqr7Ma8yV89lYsD5cq/u9CAtWvOdlrnSU216PBUPeOx/9IPzMdXsgRdwXp/KJIHCgF70UYKC6tvVwuYEDdRQmlccG3SxhdvlIAGzWFTfnHeLDOZxPrT"}</script>
+  <script type="application/json" id="payload">{"salt": "6LBO0pqc4wrAOAoR77VHYA==", "iter": 600000, "scope": "p-33c9d16b", "kind": "list", "iv": "mAWyqdq19H5Brm39", "ct": "basBwfpVHPxdN+Lmkmk5D7RZpJpz57k2gz2MOeM7uXqpKfRyPdgQJlTslVBKFR21kWpIik6iB1zPP5bJIBPJhoCxJldPSV7JxTZCj42bKbNTXjF+CZnt5xBr8bfA2y9hfIvQiUYHTOVYwhGNSSB16K6Rmrs/jjsooy6RQlTB4KQtm1TWlYo1QnPPUIxP9zRVFKRl/gfswIiwTxjOWKt4AkLAzXjlAQW/XZfx1De7MW7XguCZEeJEaeOB4uT0QENous4D"}</script>
   <script>
 (function(){
   var P = JSON.parse(document.getElementById("payload").textContent);
